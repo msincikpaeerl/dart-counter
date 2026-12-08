@@ -216,6 +216,10 @@ describe('game play API', () => {
     expect(state.remaining[a]).toBe(0);
     expect(state.status).toBe('finished');
     expect((await dart(20, 1)).status).toBe(409);
+    // "Joueur suivant" and its route are gone: "Raté · 0" ends a visit early.
+    expect(
+      (await app.inject({ method: 'POST', url: `/api/games/${gameId}/next` })).statusCode,
+    ).toBe(404);
 
     const undone = await undo();
     expect(undone.winnerId).toBeNull();

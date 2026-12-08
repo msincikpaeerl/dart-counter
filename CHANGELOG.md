@@ -4,7 +4,7 @@ User-facing changes, newest first. One entry per merged ticket with a user-visib
 
 ## Unreleased
 
-- Game screen, every type of game: the **Joueur suivant** button is gone (press **Raté · 0** for each dart not thrown to end a turn early) and **Annuler** moves from the top right corner to its place, next to **Raté · 0**. At the end of a game, a **Quitter** button next to **Rejouer** goes back to the menu; see [Playing a game](docs/user/playing.md).
+- Game screen, every type of game: the **Joueur suivant** button is gone (press **Raté · 0** for each dart not thrown to end a turn early) and **Annuler** moves from the top right corner down to the bottom of the screen, next to **Raté · 0**. At the end of a game, a **Quitter** button next to **Rejouer** goes back to the menu; see [Playing a game](docs/user/playing.md).
 
 - Fixed: on the game screen, the name of the game at the top (for example _X01 · 301 · Simple out_) is no longer drawn inside a large empty box.
 
