@@ -258,4 +258,16 @@ describe('around the world games', () => {
     });
     expect(refused.statusCode).toBe(409);
   });
+
+  it('undoing the winner’s last dart reopens the game', async () => {
+    const game = await start('beginner', [alice]);
+    for (let sector = 1; sector <= 20; sector++) await throwDart(game.id, sector, 1);
+    let state = await throwDart(game.id, 25, 1);
+    expect(state).toMatchObject({ winnerId: alice, status: 'finished', round: 7 });
+    state = (
+      await app.inject({ method: 'DELETE', url: `/api/games/${game.id}/darts/last` })
+    ).json<State>();
+    expect(state).toMatchObject({ winnerId: null, status: 'in_progress', currentPlayerId: alice });
+    expect((await db.getGame(game.id))?.status).toBe('in_progress');
+  });
 });

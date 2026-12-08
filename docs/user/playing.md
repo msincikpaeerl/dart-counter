@@ -81,11 +81,11 @@ The screen shows, instead of a score:
 
 When someone hits the last target (the bull in Débutant, T20 in Professionnel), the **Game shot !** window shows the winner. The game is won and counted in the statistics from that moment. The window offers:
 
-- **Continuer**, when other players have not finished yet: the window closes and the others keep playing, in the same order, skipping the players who have finished. Each time another player finishes, the window shows their place, for example _Bob 2e_, with **Continuer** again while someone is still playing.
+- **Continuer**, when other players have not finished yet: the window closes and the others keep playing, in the same order, skipping the players who have finished. Each time another player finishes, the window (titled _Terminé_) shows their place, for example _Bob 2e_, with **Continuer** again while someone is still playing.
 - **Rejouer**: a new game with the same players and level.
 - **Quitter**: back to the menu.
 
-The finished players stay in the list with their place (_1er_, _2e_ …). When the last player finishes, the window shows the final ranking with the number of darts each player needed. **Annuler** works at any time, also after **Continuer**: undoing the winner's last dart reopens the game.
+The finished players stay in the list with their place (_1er_, _2e_ …). When the last player finishes, the window shows the final ranking with the number of darts each player needed. **Annuler** works at any time, also after **Continuer**: undoing the winner's last dart reopens the game. As the game is already won, it is not offered by **Reprendre la partie** on the menu and cannot be abandoned: if you leave it, the result stays as it is (reloading the page brings you back to it).
 
 Finished around the world games appear in the statistics and history, with their level (see [Statistics and game history](statistics.md)).
 

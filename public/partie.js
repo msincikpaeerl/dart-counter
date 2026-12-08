@@ -704,6 +704,8 @@
         })
         .then(function (next) {
           state = next;
+          // A finish undone and thrown again must show its window again.
+          if (!state.justFinished) continuedKey = null;
           render();
         })
         .catch(function () {
