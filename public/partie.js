@@ -226,7 +226,9 @@
       var legWinner = playerById(state.legWon.playerId);
       node = el('div', 'finish');
       node.appendChild(el('span', 'finish-label', state.legWon.set ? 'Set gagné' : 'Leg gagné'));
-      node.appendChild(el('span', 'finish-combo', legWinner.name + ' · ' + matchText(legWinner)));
+      // After a set the legs start again from 0: only the sets are worth showing.
+      var won = state.legWon.set ? 'Sets ' + state.setsWon[legWinner.id] : matchText(legWinner);
+      node.appendChild(el('span', 'finish-combo', legWinner.name + ' · ' + won));
     } else if (state.bust) {
       var busted = playerById(state.bust.playerId);
       node = el('div', 'bust', 'Bust ! ' + busted.name + ' reste à ' + state.bust.remaining);
@@ -598,7 +600,8 @@
     if (match) {
       // Where we are, with the "best of" counts: "Set 2/3 · Leg 1/5 · Manche 3"
       // (the leg is counted inside the set).
-      var legInSet = 1;
+      // Legs already played in the set, plus the one in progress (none once the game is won).
+      var legInSet = state.winnerId === null ? 1 : 0;
       Object.keys(state.legsWon).forEach(function (playerId) {
         legInSet += state.legsWon[playerId];
       });
