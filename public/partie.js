@@ -140,6 +140,8 @@
     board.addEventListener('click', function (event) {
       var target = event.target.closest ? event.target.closest('[data-key]') : null;
       if (!target || !state || state.winnerId !== null) return;
+      // Around the world: only the zones of the target score, the rest of the board is a miss.
+      // The zone tapped is sent as is and the server judges it against the real target.
       send('POST', '/darts', {
         sector: Number(target.getAttribute('data-sector')),
         multiplier: Number(target.getAttribute('data-multiplier')),
@@ -264,6 +266,15 @@
     $('view-pad').addEventListener('click', function () {
       setView('pad');
     });
+    // Around the world keypad: the target, or a miss.
+    $('atw-hit').addEventListener('click', function () {
+      if (!state || !state.target || state.winnerId !== null) return;
+      // The server hits whatever target is current when this dart arrives.
+      send('POST', '/darts', { target: true });
+    });
+    $('atw-miss').addEventListener('click', function () {
+      if (state && state.winnerId === null) send('POST', '/darts', { sector: 0, multiplier: 0 });
+    });
   }
 
   function setView(next) {
@@ -283,7 +294,8 @@
 
   function renderView() {
     var onPad = view === 'pad';
-    $('pad').hidden = !onPad;
+    $('pad').hidden = !onPad || atw;
+    $('atw-pad').hidden = !onPad || !atw;
     $('board-wrap').hidden = onPad;
     $('view-board').setAttribute('aria-pressed', String(!onPad));
     $('view-pad').setAttribute('aria-pressed', String(onPad));
@@ -335,9 +347,11 @@
         });
       });
     }
+    // Around the world: the zones that are not the target are dimmed (a tap there is a miss).
+    var rest = atw && state.target && state.winnerId === null ? 'seg off' : 'seg';
     var zones = $('board').querySelectorAll('[data-key]');
     for (var i = 0; i < zones.length; i++) {
-      zones[i].setAttribute('class', classes[zones[i].getAttribute('data-key')] || 'seg');
+      zones[i].setAttribute('class', classes[zones[i].getAttribute('data-key')] || rest);
     }
   }
 
@@ -441,6 +455,12 @@
     return progress.done + ' / ' + progress.total;
   }
 
+  /** Darts thrown by a player since the start, e.g. "12 fléchettes". */
+  function dartsText(count) {
+    count = count || 0;
+    return count + (count > 1 ? ' fléchettes' : ' fléchette');
+  }
+
   /** The target to hit now, shown instead of the score. */
   function targetText(player) {
     var progress = state.progress[player.id];
@@ -471,6 +491,7 @@
 
   function render() {
     atw = state.type === 'around_the_world';
+    var won = state.winnerId !== null;
     if (state.type === 'battle') {
       renderBattle();
       return;
@@ -523,7 +544,7 @@
       }
     }
     $('total').textContent = atw
-      ? (visit ? visit.scored : 0) + ' touchée' + (visit && visit.scored > 1 ? 's' : '')
+      ? dartsText(state.dartsThrown[current.id])
       : '= ' + (visit ? visit.scored : 0);
 
     var position = state.players.indexOf(current);
@@ -557,9 +578,17 @@
 
     renderStatus(current, remaining);
     renderBoard();
-    renderPad();
+    renderView();
+    if (atw) {
+      $('atw-hit').textContent = state.target ? state.target.label : '–';
+      $('atw-hit').setAttribute(
+        'aria-label',
+        state.target ? 'Cible touchée : ' + state.target.label : 'Cible touchée',
+      );
+      $('atw-hit').disabled = !state.target || won;
+      $('atw-miss').disabled = won;
+    }
 
-    var won = state.winnerId !== null;
     $('winner').hidden = !won;
     if (won) $('winner-name').textContent = current.name + ' gagne';
     $('miss').disabled = won;

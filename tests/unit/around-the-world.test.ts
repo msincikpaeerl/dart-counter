@@ -80,3 +80,15 @@ describe('around the world play', () => {
     expect(v.winner).toBe('A');
   });
 });
+
+describe('around the world darts and hits', () => {
+  it('names the target each dart hit, null for a miss', () => {
+    const v = view('pro', [d(1), miss, d(1, 2)], ['A']);
+    expect(v.visits[0]?.hits).toEqual(['S1', null, 'D1']);
+  });
+
+  it('counts the darts each player has thrown since the start', () => {
+    const v = view('beginner', [d(1), miss, miss, d(1), d(2)]);
+    expect(v.dartsThrown).toEqual({ A: 3, B: 2 });
+  });
+});

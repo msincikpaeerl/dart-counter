@@ -398,6 +398,33 @@
   gap: 8px;
 }
 
+/* Around the world keypad: the target, or a miss. */
+.atw-pad {
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: center;
+  gap: 10px;
+}
+
+.atw-pad .key {
+  min-height: 120px;
+  font-size: 44px;
+  border-radius: 16px;
+}
+
+.atw-pad .atw-hit {
+  background: #10301c;
+  border-color: var(--green);
+  color: #7fe0a3;
+}
+
+.atw-pad .atw-miss {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
 .pad-mods {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -525,6 +552,11 @@
 
 .seg:active {
   filter: brightness(1.6);
+}
+
+/* Around the world: the rest of the board only records a miss. */
+.seg.off {
+  opacity: 0.25;
 }
 
 .tgt {
@@ -712,6 +744,16 @@ button:disabled {
 
   .pad {
     gap: 12px;
+  }
+
+  .atw-pad {
+    gap: 16px;
+  }
+
+  .atw-pad .key {
+    min-height: 160px;
+    font-size: 60px;
+    border-radius: 20px;
   }
 
   .pad-mods,

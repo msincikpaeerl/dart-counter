@@ -68,11 +68,16 @@ In this game each player goes through a list of targets, in order. The first pla
 
 Each player has three darts per turn. A dart that hits your current target moves you to the next one at once, and you keep throwing your remaining darts at that new target. A dart that misses leaves you on the same target. After three darts, the turn passes to the next player.
 
+Entering a dart only asks whether you hit the target:
+
+- **Cible**: the zones of the current target blink and the rest of the board is dimmed. Tap the target if you hit it; tap anywhere else on the board (or **Raté · 0**) if you missed.
+- **Pavé numérique**: two large buttons only, the target (for example _7_, _Bull_ or _D7_) and **Raté**.
+
 The screen shows, instead of a score:
 
 - on the player card, the **target** in large figures (for example _7_ or _D7_), and under the board the line _Cible · Progression_ (for example _3 / 21_, the number of targets already hit out of the total);
-- for each other player, their own target and their progression;
-- on the board, the zones of the current target blink.
+- in the three boxes of the turn, the target each dart hit, or **M** (miss) when it missed; next to them, the number of darts the player has thrown since the start of the game (for example _14 fléchettes_);
+- for each other player, their own target and their progression.
 
 When someone hits the last target (the bull in Débutant, T20 in Professionnel), the **Game shot !** window shows the winner and the game ends. **Rejouer** starts a new game with the same players and level; **Quitter** goes back to the menu.
 

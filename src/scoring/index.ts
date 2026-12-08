@@ -9,6 +9,8 @@ export type {
   AroundTheWorldConfig,
   AroundTheWorldLevel,
   AroundTheWorldState,
+  AroundTheWorldView,
+  AroundTheWorldVisit,
   Target,
 } from './around-the-world.js';
 export { computePlayerStats, computeWinStats } from './stats.js';

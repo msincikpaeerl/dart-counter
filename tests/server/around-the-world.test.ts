@@ -17,6 +17,8 @@ interface State {
   dartsLeft: number;
   progress: Record<string, { done: number; total: number; target: string | null }>;
   target: { label: string } | null;
+  dartsThrown: Record<string, number>;
+  currentVisit: { playerId: number; darts: { label: string }[] } | null;
 }
 
 describe('around the world games', () => {
@@ -164,5 +166,42 @@ describe('around the world games', () => {
       label: 'Tour du monde · Débutant',
       stats: { gamesPlayed: 1, gamesWon: 1 },
     });
+  });
+
+  it('labels each dart of the turn with the target hit or M, and counts the darts thrown', async () => {
+    const game = await start('pro', [alice, bob]);
+    await throwDart(game.id, 1, 1);
+    let state = await throwDart(game.id, 0, 0);
+    expect(state.currentVisit?.darts.map((dart) => dart.label)).toEqual(['S1', 'M']);
+    await throwDart(game.id, 1, 2); // D1: Alice's turn is over
+    state = await throwDart(game.id, 5, 1); // Bob misses his S1
+    expect(state.dartsThrown).toEqual({ [alice]: 3, [bob]: 1 });
+    expect(state.currentVisit?.darts.map((dart) => dart.label)).toEqual(['M']);
+  });
+
+  it('"target: true" hits the target that is current when the dart arrives', async () => {
+    const game = await start('pro', [alice]);
+    await app.inject({
+      method: 'POST',
+      url: `/api/games/${game.id}/darts`,
+      payload: { target: true },
+    });
+    const state = (
+      await app.inject({
+        method: 'POST',
+        url: `/api/games/${game.id}/darts`,
+        payload: { target: true },
+      })
+    ).json<State>();
+    expect(state.currentVisit?.darts.map((dart) => dart.label)).toEqual(['S1', 'D1']);
+    expect(state.progress[alice]?.target).toBe('T1');
+    // Only around the world knows a target.
+    const x01 = (await create({ type: 'x01', mode: 301, playerIds: [alice] })).json<State>();
+    const refused = await app.inject({
+      method: 'POST',
+      url: `/api/games/${x01.id}/darts`,
+      payload: { target: true },
+    });
+    expect(refused.statusCode).toBe(400);
   });
 });
