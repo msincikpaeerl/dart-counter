@@ -62,6 +62,8 @@ export interface AroundTheWorldView extends GameView {
  * Rebuilds the game from the darts thrown, in the shape of an X01 `GameView`:
  * `remaining[player]` is the number of targets the player has already hit
  * (their progress), and `Visit.scored` is the number of targets hit in the visit.
+ * Each visit also lists the target every dart hit (`hits`), and `dartsThrown` counts the
+ * darts of each player since the start.
  */
 export function getAroundTheWorldView(state: AroundTheWorldState): AroundTheWorldView {
   const { level, players } = state.config;

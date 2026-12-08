@@ -178,4 +178,30 @@ describe('around the world games', () => {
     expect(state.dartsThrown).toEqual({ [alice]: 3, [bob]: 1 });
     expect(state.currentVisit?.darts.map((dart) => dart.label)).toEqual(['M']);
   });
+
+  it('"target: true" hits the target that is current when the dart arrives', async () => {
+    const game = await start('pro', [alice]);
+    await app.inject({
+      method: 'POST',
+      url: `/api/games/${game.id}/darts`,
+      payload: { target: true },
+    });
+    const state = (
+      await app.inject({
+        method: 'POST',
+        url: `/api/games/${game.id}/darts`,
+        payload: { target: true },
+      })
+    ).json<State>();
+    expect(state.currentVisit?.darts.map((dart) => dart.label)).toEqual(['S1', 'D1']);
+    expect(state.progress[alice]?.target).toBe('T1');
+    // Only around the world knows a target.
+    const x01 = (await create({ type: 'x01', mode: 301, playerIds: [alice] })).json<State>();
+    const refused = await app.inject({
+      method: 'POST',
+      url: `/api/games/${x01.id}/darts`,
+      payload: { target: true },
+    });
+    expect(refused.statusCode).toBe(400);
+  });
 });

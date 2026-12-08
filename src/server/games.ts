@@ -290,6 +290,16 @@ function nextSlot(game: Game, records: DartRecord[]) {
   };
 }
 
+/** Around the world: the dart that hits the current player's target (multiplier 1 if any ring). */
+function currentTarget(game: Game, records: DartRecord[]): Dart {
+  const view = aroundTheWorldViewOf(game, records);
+  const done = view.currentPlayer === null ? 0 : (view.remaining[view.currentPlayer] ?? 0);
+  const target = aroundTheWorldTargets(game.level ?? 'beginner')[done];
+  return target
+    ? { sector: target.sector, multiplier: target.multiplier ?? 1 }
+    : { sector: 0, multiplier: 1 };
+}
+
 /** Saves one dart and updates the game status; returns the new state. */
 async function recordDart(db: Database, game: Game, dart: Dart): Promise<DartRecord[]> {
   const records = await db.listDarts(game.id);
@@ -445,20 +455,27 @@ export function registerGameRoutes(app: FastifyInstance, db: Database): void {
     return presentState(game, await db.listDarts(game.id));
   });
 
-  app.post<{ Params: { id: string }; Body: { sector?: unknown; multiplier?: unknown } }>(
-    '/api/games/:id/darts',
-    async (request, reply) => {
-      const game = await load(request.params.id);
-      if (!game) return reply.code(404).send({ error: 'Partie introuvable.' });
-      const dart = parseDart(request.body);
-      if (!dart) return reply.code(400).send({ error: 'Fléchette invalide.' });
-      if (game.status === 'abandoned') return reply.code(409).send(ABANDONED);
-      if (nextSlot(game, await db.listDarts(game.id)).won) {
-        return reply.code(409).send({ error: 'La partie est terminée.' });
-      }
-      return presentState(game, await recordDart(db, game, dart));
-    },
-  );
+  app.post<{
+    Params: { id: string };
+    Body: { sector?: unknown; multiplier?: unknown; target?: unknown };
+  }>('/api/games/:id/darts', async (request, reply) => {
+    const game = await load(request.params.id);
+    if (!game) return reply.code(404).send({ error: 'Partie introuvable.' });
+    // Around the world: `{target: true}` means "hit the current target". The server picks the
+    // target, so two quick taps on the keypad both count even before the page is refreshed.
+    const aimed = game.type === 'around_the_world' && request.body?.target === true;
+    const dart = aimed ? { sector: 0, multiplier: 1 as const } : parseDart(request.body);
+    if (!dart) return reply.code(400).send({ error: 'Fléchette invalide.' });
+    if (game.status === 'abandoned') return reply.code(409).send(ABANDONED);
+    const records = await db.listDarts(game.id);
+    if (nextSlot(game, records).won) {
+      return reply.code(409).send({ error: 'La partie est terminée.' });
+    }
+    return presentState(
+      game,
+      await recordDart(db, game, aimed ? currentTarget(game, records) : dart),
+    );
+  });
 
   // Undo: removes the last dart, across visits.
   app.delete<{ Params: { id: string } }>('/api/games/:id/darts/last', async (request, reply) => {

@@ -141,10 +141,7 @@
       var target = event.target.closest ? event.target.closest('[data-key]') : null;
       if (!target || !state || state.winnerId !== null) return;
       // Around the world: only the zones of the target score, the rest of the board is a miss.
-      if (atw && !atwZones()[target.getAttribute('data-key')]) {
-        send('POST', '/darts', { sector: 0, multiplier: 0 });
-        return;
-      }
+      // The zone tapped is sent as is and the server judges it against the real target.
       send('POST', '/darts', {
         sector: Number(target.getAttribute('data-sector')),
         multiplier: Number(target.getAttribute('data-multiplier')),
@@ -271,9 +268,9 @@
     });
     // Around the world keypad: the target, or a miss.
     $('atw-hit').addEventListener('click', function () {
-      var t = state && state.target;
-      if (!t || state.winnerId !== null) return;
-      send('POST', '/darts', { sector: t.sector, multiplier: t.multiplier || 1 });
+      if (!state || !state.target || state.winnerId !== null) return;
+      // The server hits whatever target is current when this dart arrives.
+      send('POST', '/darts', { target: true });
     });
     $('atw-miss').addEventListener('click', function () {
       if (state && state.winnerId === null) send('POST', '/darts', { sector: 0, multiplier: 0 });
@@ -460,6 +457,7 @@
 
   /** Darts thrown by a player since the start, e.g. "12 fléchettes". */
   function dartsText(count) {
+    count = count || 0;
     return count + (count > 1 ? ' fléchettes' : ' fléchette');
   }
 
@@ -583,6 +581,10 @@
     renderView();
     if (atw) {
       $('atw-hit').textContent = state.target ? state.target.label : '–';
+      $('atw-hit').setAttribute(
+        'aria-label',
+        state.target ? 'Cible touchée : ' + state.target.label : 'Cible touchée',
+      );
       $('atw-hit').disabled = !state.target || won;
       $('atw-miss').disabled = won;
     }
