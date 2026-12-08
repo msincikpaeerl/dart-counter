@@ -108,8 +108,11 @@ describe('Bataille (teams)', () => {
     ]); // Ben: 20 from team 1
     expect(state.teams.map((t) => t.hitPoints)).toEqual([480, 360]);
     expect(state.currentPlayerId).toBe(ids[cleo]); // next player of team 1, not Ana again
-    await send(id, [[0, 0]]);
-    state = (await app.inject({ method: 'POST', url: `/api/games/${id}/next` })).json<State>();
+    state = await send(id, [
+      [0, 0],
+      [0, 0],
+      [0, 0],
+    ]);
     expect(state.currentPlayerId).toBe(ids[dan]);
   });
 

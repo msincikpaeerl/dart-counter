@@ -13,6 +13,7 @@ interface State {
   remaining: Record<string, number>;
   checkout?: { label: string }[];
   bust: { playerId: number; remaining: number } | null;
+  dartsLeft: number;
 }
 
 describe('simple out and the per-player double-out option', () => {
@@ -53,8 +54,12 @@ describe('simple out and the per-player double-out option', () => {
         payload: { sector, multiplier },
       })
     ).json<State>();
-  const pass = async () =>
-    (await app.inject({ method: 'POST', url: `/api/games/${gameId}/next` })).json<State>();
+  /** Ends the visit with misses on the darts left. */
+  const pass = async () => {
+    let state = (await app.inject({ method: 'GET', url: `/api/games/${gameId}` })).json<State>();
+    for (let left = state.dartsLeft; left > 0; left--) state = await dart(0, 0);
+    return state;
+  };
 
   /** Both players throw the same two visits (180, then `second`) and are left on 20 or 19. */
   async function bringBothTo(left: 20 | 19): Promise<void> {

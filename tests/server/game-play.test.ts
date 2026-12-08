@@ -66,8 +66,12 @@ describe('game play API', () => {
     });
     return { status: response.statusCode, state: response.json<State>() };
   };
-  const next = async () =>
-    (await app.inject({ method: 'POST', url: `/api/games/${gameId}/next` })).json<State>();
+  /** Ends the visit with misses ("Raté · 0" on every dart left), as the game screen does. */
+  const next = async () => {
+    let state = await get();
+    for (let left = state.dartsLeft; left > 0; left--) state = (await dart(0, 0)).state;
+    return state;
+  };
   const undo = async () =>
     (await app.inject({ method: 'DELETE', url: `/api/games/${gameId}/darts/last` })).json<State>();
   const get = async () =>
@@ -130,7 +134,7 @@ describe('game play API', () => {
     ]);
   });
 
-  it('"Joueur suivant" ends the visit early with misses', async () => {
+  it('misses on the darts left end the visit', async () => {
     await dart(20, 3);
     const state = await next();
     expect(state.remaining[a]).toBe(241);
@@ -212,9 +216,6 @@ describe('game play API', () => {
     expect(state.remaining[a]).toBe(0);
     expect(state.status).toBe('finished');
     expect((await dart(20, 1)).status).toBe(409);
-    expect(
-      (await app.inject({ method: 'POST', url: `/api/games/${gameId}/next` })).statusCode,
-    ).toBe(409);
 
     const undone = await undo();
     expect(undone.winnerId).toBeNull();
@@ -286,7 +287,8 @@ describe('game play API', () => {
   it('serves the game page with the board and the buttons', async () => {
     const page = await app.inject({ method: 'GET', url: '/partie/1' });
     expect(page.body).toContain('Raté · 0');
-    expect(page.body).toContain('Joueur suivant');
+    expect(page.body).not.toContain('Joueur suivant');
+    expect(page.body).toContain('Quitter');
     expect(page.body).toContain('Rejouer');
     expect(page.body).toContain('Annuler');
   });

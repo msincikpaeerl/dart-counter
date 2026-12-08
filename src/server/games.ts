@@ -454,22 +454,6 @@ export function registerGameRoutes(app: FastifyInstance, db: Database): void {
     },
   );
 
-  // "Joueur suivant": the darts left in the visit are recorded as misses.
-  app.post<{ Params: { id: string } }>('/api/games/:id/next', async (request, reply) => {
-    const game = await load(request.params.id);
-    if (!game) return reply.code(404).send({ error: 'Partie introuvable.' });
-    if (game.status === 'abandoned') return reply.code(409).send(ABANDONED);
-    let records = await db.listDarts(game.id);
-    if (nextSlot(game, records).won) {
-      return reply.code(409).send({ error: 'La partie est terminée.' });
-    }
-    const left = viewOf(game, records).dartsLeft;
-    for (let i = 0; i < left; i++) {
-      records = await recordDart(db, game, { sector: 0, multiplier: 1 });
-    }
-    return presentState(game, records);
-  });
-
   // Undo: removes the last dart, across visits.
   app.delete<{ Params: { id: string } }>('/api/games/:id/darts/last', async (request, reply) => {
     const game = await load(request.params.id);
