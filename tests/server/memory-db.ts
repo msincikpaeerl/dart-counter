@@ -69,6 +69,14 @@ export function createMemoryDb(options: { down?: boolean } = {}): Database {
       const found = games.find((g) => g.id === id);
       if (found && found.status === 'in_progress') found.status = 'abandoned';
     },
+    async deleteGame(id) {
+      const index = games.findIndex((g) => g.id === id && g.status !== 'in_progress');
+      if (index < 0) return false;
+      games.splice(index, 1);
+      darts.delete(id);
+      results.delete(id);
+      return true;
+    },
     async listDarts(gameId) {
       return structuredClone(darts.get(gameId) ?? []);
     },

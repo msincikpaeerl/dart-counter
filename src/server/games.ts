@@ -468,6 +468,17 @@ export function registerGameRoutes(app: FastifyInstance, db: Database): void {
     return presentState({ ...game, status: 'abandoned' }, records);
   });
 
+  // Statistiques: deletes a finished (or abandoned) game for good, with its darts.
+  app.delete<{ Params: { id: string } }>('/api/games/:id', async (request, reply) => {
+    const game = await load(request.params.id);
+    if (!game) return reply.code(404).send({ error: 'Partie introuvable.' });
+    if (game.status === 'in_progress') {
+      return reply.code(409).send({ error: 'Une partie en cours ne peut pas être supprimée.' });
+    }
+    await db.deleteGame(game.id);
+    return reply.code(204).send();
+  });
+
   app.get<{ Params: { id: string } }>('/api/games/:id', async (request, reply) => {
     const game = await load(request.params.id);
     if (!game) return reply.code(404).send({ error: 'Partie introuvable.' });

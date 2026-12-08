@@ -375,8 +375,28 @@
         }),
       );
       gameView.hidden = false;
+      $('delete-game').onclick = function () {
+        deleteGame(game, back);
+      };
     } catch {
       showMessage('Impossible de charger cette partie.');
+    }
+  }
+
+  /** Deletes the game for good after a confirmation, then goes back to the list. */
+  async function deleteGame(game, back) {
+    var ok = window.confirm(
+      'Supprimer la partie du ' +
+        formatDate(game.finishedAt) +
+        ' ? Elle disparaîtra de l’historique et des statistiques. C’est définitif.',
+    );
+    if (!ok) return;
+    try {
+      var response = await fetch('/api/games/' + game.id, { method: 'DELETE' });
+      if (!response.ok) throw new Error('refused');
+      back();
+    } catch {
+      showMessage('Impossible de supprimer cette partie. Réessayez.');
     }
   }
 

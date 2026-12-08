@@ -328,6 +328,31 @@ describe('statistics and history API', () => {
     expect(bobGroups.map((g) => g.label)).toEqual(['X01 · 301 · Simple out']);
   });
 
+  it('deletes a finished game: it leaves the history and the statistics', async () => {
+    const kept = await finishedGame();
+    const removed = await finishedGame();
+    const del = (id: number) => app.inject({ method: 'DELETE', url: `/api/games/${id}` });
+
+    expect((await del(removed.id)).statusCode).toBe(204);
+    const history = (await app.inject({ method: 'GET', url: '/api/history' })).json<
+      { id: number }[]
+    >();
+    expect(history.map((g) => g.id)).toEqual([kept.id]);
+    const stats = (await app.inject({ method: 'GET', url: `/api/stats/players/${alice}` })).json<{
+      groups: { stats: { gamesPlayed: number } }[];
+    }>();
+    expect(stats.groups[0]?.stats.gamesPlayed).toBe(1);
+    expect(await db.listDarts(removed.id)).toEqual([]);
+    expect(
+      (await app.inject({ method: 'GET', url: `/api/history/${removed.id}` })).statusCode,
+    ).toBe(404);
+
+    expect((await del(removed.id)).statusCode).toBe(404);
+    const running = await db.createGame(301, [alice, bob]);
+    expect((await del(running.id)).statusCode).toBe(409);
+    expect(await db.getGame(running.id)).not.toBeNull();
+  });
+
   it('rejects an unknown type filter', async () => {
     for (const url of ['/api/history?type=chess', '/api/stats/players?type=chess']) {
       expect((await app.inject({ method: 'GET', url })).statusCode).toBe(400);

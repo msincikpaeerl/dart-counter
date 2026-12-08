@@ -97,6 +97,11 @@ export interface Database {
   getUnfinishedGame(): Promise<Game | null>;
   /** Closes a game in progress as abandoned (kept in the data, excluded from statistics). */
   abandonGame(id: number): Promise<void>;
+  /**
+   * Deletes a game that is not in progress, with its players and darts, for good.
+   * Returns false when there is no such game (or it is in progress).
+   */
+  deleteGame(id: number): Promise<boolean>;
   /** Darts of a game in throwing order. */
   listDarts(gameId: number): Promise<DartRecord[]>;
   addDart(gameId: number, dart: DartRecord): Promise<void>;
@@ -296,6 +301,14 @@ export function createDatabase(databaseUrl: string): Database {
          WHERE id = $1 AND status = 'in_progress'`,
         [id],
       );
+    },
+    async deleteGame(id) {
+      // game_players and darts go with the game (ON DELETE CASCADE).
+      const result = await pool.query(
+        `DELETE FROM games WHERE id = $1 AND status <> 'in_progress'`,
+        [id],
+      );
+      return (result.rowCount ?? 0) > 0;
     },
     async listDarts(gameId) {
       const result = await pool.query<{
