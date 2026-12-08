@@ -120,4 +120,20 @@ describe('around the world statistics', () => {
       averageDarts: null,
     });
   });
+
+  it('averages over the finished games only, skipping games without the player', () => {
+    const solo = (extraMisses: number) => ({
+      level: 'beginner' as const,
+      players: ['A'],
+      winners: ['A'],
+      darts: [...Array.from({ length: extraMisses }, () => miss), ...all],
+    });
+    const other = { level: 'beginner' as const, players: ['B'], winners: ['B'], darts: all };
+    expect(computeAroundTheWorldStats('A', [solo(0), solo(1), solo(3), other])).toMatchObject({
+      gamesPlayed: 3,
+      gamesFinished: 3,
+      bestDarts: 21,
+      averageDarts: 22.3, // (21 + 22 + 24) / 3 = 22.33
+    });
+  });
 });

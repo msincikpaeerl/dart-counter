@@ -6,6 +6,7 @@ import {
   dartValue,
   getGameView,
   type AroundTheWorldStats,
+  type FinishedAroundTheWorldInput,
   type FinishedGameInput,
   type FinishedResultInput,
   type PlayerStats,
@@ -129,7 +130,7 @@ async function statsGroups(
       for (const game of inGroup) inputs.push(x01Input(game, await db.listDarts(game.id)));
       stats = computePlayerStats(id, inputs);
     } else if (group.type === 'around_the_world') {
-      const inputs = [];
+      const inputs: FinishedAroundTheWorldInput[] = [];
       for (const game of inGroup) {
         const darts = (await db.listDarts(game.id)).map(toEngineDart);
         inputs.push({ ...resultOf(game), level: game.level ?? 'beginner', darts });

@@ -277,7 +277,7 @@ describe('statistics and history API', () => {
     const all: Throw[] = [...Array.from({ length: 20 }, (_, i): Throw => [i + 1, 1]), [25, 1]];
     await play(solo.id, [alice], all);
     await db.setWinner(solo.id, alice);
-    // Beginner, Alice misses three darts first: 24 darts; Bob never finishes.
+    // Beginner, Alice misses three darts first: 24 darts.
     const slow = await db.createAroundTheWorldGame('beginner', [alice]);
     await play(slow.id, [alice], [[0, 0], [0, 0], [0, 0], ...all]);
     await db.setWinner(slow.id, alice);
