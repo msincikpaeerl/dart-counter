@@ -391,12 +391,16 @@
         ' ? Elle disparaîtra de l’historique et des statistiques. C’est définitif.',
     );
     if (!ok) return;
+    var button = $('delete-game');
+    button.disabled = true; // one request only, even on a slow network
     try {
       var response = await fetch('/api/games/' + game.id, { method: 'DELETE' });
       if (!response.ok) throw new Error('refused');
       back();
     } catch {
       showMessage('Impossible de supprimer cette partie. Réessayez.');
+    } finally {
+      button.disabled = false;
     }
   }
 

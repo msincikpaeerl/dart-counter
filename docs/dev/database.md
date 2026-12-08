@@ -19,6 +19,7 @@ Details worth knowing:
 - A dart must belong to a player who is in the game (foreign key on `game_players`).
 - A winner can only be set on a `finished` game.
 - Abandoned games are kept (`status = 'abandoned'`) but must never count in statistics: every statistics query counts `status = 'finished'` games only (`tests/integration/stats-abandoned.test.ts` proves an abandoned game with darts changes no statistic or history). The unfinished game offered on opening the app is the latest `in_progress` one.
+- Deleting a game (`DELETE /api/games/:id`, `deleteGame`) deletes only its `games` row; its `game_players` rows go by `ON DELETE CASCADE`, and its `darts` follow because their foreign key on `(game_id, player_id)` → `game_players` cascades too. A future table that references `games` must also cascade (or deliberately restrict), otherwise deleting a game fails or leaves rows behind. Players are never deleted.
 
 ## Migrations
 

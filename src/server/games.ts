@@ -475,7 +475,10 @@ export function registerGameRoutes(app: FastifyInstance, db: Database): void {
     if (game.status === 'in_progress') {
       return reply.code(409).send({ error: 'Une partie en cours ne peut pas être supprimée.' });
     }
-    await db.deleteGame(game.id);
+    // The status is checked again by the DELETE itself: a game reopened meanwhile is kept.
+    if (!(await db.deleteGame(game.id))) {
+      return reply.code(409).send({ error: 'Une partie en cours ne peut pas être supprimée.' });
+    }
     return reply.code(204).send();
   });
 
