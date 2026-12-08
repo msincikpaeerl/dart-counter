@@ -20,6 +20,7 @@
   var teams = null; // Battle: [[players of team 1], [players of team 2]], or null when closed
   var drawn = null; // array of players in play order, or null when the overlay is closed
   var drawCount = 0;
+  var startChoice = 'random'; // who starts: 'random' (draw) or 'choice' (picked by hand)
 
   var playerList = $('players');
   var drawButton = $('draw');
@@ -124,6 +125,13 @@
     document.querySelectorAll('#sets .mode').forEach(function (button) {
       button.setAttribute('aria-pressed', String(Number(button.dataset.sets) === sets));
     });
+    document.querySelectorAll('#starts .mode').forEach(function (button) {
+      button.setAttribute('aria-pressed', String(button.dataset.start === startChoice));
+    });
+    $('launch-hint').textContent =
+      startChoice === 'choice'
+        ? 'Vous choisirez qui commence au lancement'
+        : 'L’ordre de passage est tiré au sort au lancement';
     $('battle-options').hidden = !battle;
     $('draw-label').textContent = 'Start ' + (battle ? 'Bataille' : atw ? 'Tour du monde' : 'X01');
     renderCount();
@@ -200,28 +208,48 @@
 
   function renderOrder() {
     var order = $('order');
+    var choosing = startChoice === 'choice';
     var rows = drawn.map(function (player, index) {
       var row = document.createElement('li');
       if (index === 0) row.className = 'first';
+      // "Au choix": each row is a button that makes the player start.
+      var box = row;
+      if (choosing) {
+        box = document.createElement('button');
+        box.type = 'button';
+        box.setAttribute('aria-label', 'Faire commencer ' + player.name);
+        box.setAttribute('aria-pressed', String(index === 0));
+        box.addEventListener('click', function () {
+          drawn = window.PlayOrder.makeFirst(drawn, player);
+          renderOrder();
+          // The rows are rebuilt: keep the focus inside the dialog, on the player who starts.
+          $('order').querySelector('button').focus();
+        });
+        row.appendChild(box);
+      }
       var rank = document.createElement('span');
       rank.className = 'rank';
       rank.textContent = String(index + 1);
-      row.appendChild(rank);
-      row.appendChild(buildAvatar(player));
+      box.appendChild(rank);
+      box.appendChild(buildAvatar(player));
       var name = document.createElement('span');
       name.className = 'name';
       name.textContent = player.name;
-      row.appendChild(name);
+      box.appendChild(name);
       if (index === 0) {
         var badge = document.createElement('span');
         badge.className = 'badge';
         badge.textContent = 'Commence';
-        row.appendChild(badge);
+        box.appendChild(badge);
       }
       return row;
     });
     order.replaceChildren.apply(order, rows);
-    $('draw-count').textContent = 'Tirage n° ' + drawCount;
+    $('draw-count').textContent = choosing
+      ? 'Touchez un joueur pour le faire commencer'
+      : 'Tirage n° ' + drawCount;
+    $('redraw').hidden = choosing;
+    $('redraw').parentNode.classList.toggle('single', choosing);
   }
 
   // ---------- Battle: split the players into two teams ----------
@@ -273,6 +301,32 @@
     $('teams').replaceChildren.apply($('teams'), columns);
     $('teams-hp').textContent = hitPoints + ' PV chacune';
     $('teams-error').hidden = true;
+    renderStarter();
+  }
+
+  /**
+   * Bataille, "Au choix": the player picked starts. Team 1 always throws first, so the player's
+   * team becomes team 1 and the player moves to the front of it.
+   */
+  function renderStarter() {
+    var block = $('starter-block');
+    block.hidden = startChoice !== 'choice';
+    if (block.hidden) return;
+    var first = teams[0][0];
+    var chips = teams[0].concat(teams[1]).map(function (player) {
+      var chip = document.createElement('button');
+      chip.type = 'button';
+      chip.textContent = player.name;
+      chip.setAttribute('aria-pressed', String(player === first));
+      chip.setAttribute('aria-label', 'Faire commencer ' + player.name);
+      chip.addEventListener('click', function () {
+        teams = window.PlayOrder.battleStarter(teams, player);
+        renderTeams();
+        $('starter').querySelector('[aria-pressed="true"]').focus();
+      });
+      return chip;
+    });
+    $('starter').replaceChildren.apply($('starter'), chips);
   }
 
   function openTeams() {
@@ -334,8 +388,8 @@
     }
     var chosen = chosenPlayers();
     if (chosen.length < 1) return;
-    drawn = shuffle(chosen);
-    drawCount += 1;
+    drawn = window.PlayOrder.initialOrder(chosen, selected, startChoice, shuffle);
+    if (startChoice !== 'choice') drawCount += 1; // only real draws are counted
     startError.hidden = true;
     renderOrder();
     overlay.hidden = false;
@@ -416,6 +470,12 @@
   document.querySelectorAll('#finishes .mode').forEach(function (button) {
     button.addEventListener('click', function () {
       doubleOut = button.dataset.doubleOut === 'true';
+      renderModes();
+    });
+  });
+  document.querySelectorAll('#starts .mode').forEach(function (button) {
+    button.addEventListener('click', function () {
+      startChoice = button.dataset.start;
       renderModes();
     });
   });

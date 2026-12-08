@@ -4,6 +4,8 @@ User-facing changes, newest first. One entry per merged ticket with a user-visib
 
 ## Unreleased
 
+- New option **Qui commence ?** on the setup screen: **Tirage au sort** (the order of play is drawn at random, as before) or **Au choix**: the window **Ordre de passage** then lists the players in the order they were ticked and you tap the one who starts. In Bataille, a **Qui commence ?** row in the teams window does the same (their team becomes Équipe 1); see [Starting a game](docs/user/new-game.md).
+
 - **X01 legs and sets**: two new options, **Legs par set · au meilleur de** (1, 3, 5 or 7) and **Sets · au meilleur de** (1, 3 or 5). A checkout wins the leg, the majority of legs wins the set, the majority of sets wins the game; the opener changes at each leg. The game screen shows the set, leg and round, the sets and legs won by each player and a **Leg gagné** / **Set gagné** banner. **Rejouer**, the history (one title per leg) and the statistics (a block per format) follow. Games already saved are single-leg games, unchanged; see [Starting a game](docs/user/new-game.md) and [Legs and sets](docs/user/playing.md#legs-and-sets).
 
 - **Historique**: a finished game can now be deleted with **Supprimer la partie** at the bottom of its page, after a confirmation. It disappears for good from the history and the statistics; see [Statistics and game history](docs/user/statistics.md#deleting-a-game).
