@@ -525,6 +525,11 @@ h2 {
   color: var(--cream);
 }
 
+.order button:focus-visible {
+  outline: 2px solid var(--cream);
+  outline-offset: 2px;
+}
+
 .order button {
   all: unset;
   box-sizing: border-box;

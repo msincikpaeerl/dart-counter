@@ -18,7 +18,7 @@ interface PlayOrderApi {
 
 // public/order.js is a plain browser script: run it in a sandbox, as the browser does.
 const sandbox: { PlayOrder?: PlayOrderApi } = {};
-runInNewContext(readFileSync('public/order.js', 'utf8'), sandbox);
+runInNewContext(readFileSync(new URL('../../public/order.js', import.meta.url), 'utf8'), sandbox);
 const order = sandbox.PlayOrder as PlayOrderApi;
 
 const [a, b, c, d] = [1, 2, 3, 4].map((id) => ({ id })) as [Player, Player, Player, Player];

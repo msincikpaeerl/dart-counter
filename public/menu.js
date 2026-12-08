@@ -122,6 +122,9 @@
     document.querySelectorAll('#legs .mode').forEach(function (button) {
       button.setAttribute('aria-pressed', String(Number(button.dataset.legs) === legs));
     });
+    document.querySelectorAll('#sets .mode').forEach(function (button) {
+      button.setAttribute('aria-pressed', String(Number(button.dataset.sets) === sets));
+    });
     document.querySelectorAll('#starts .mode').forEach(function (button) {
       button.setAttribute('aria-pressed', String(button.dataset.start === startChoice));
     });
@@ -129,9 +132,6 @@
       startChoice === 'choice'
         ? 'Vous choisirez qui commence au lancement'
         : 'L’ordre de passage est tiré au sort au lancement';
-    document.querySelectorAll('#sets .mode').forEach(function (button) {
-      button.setAttribute('aria-pressed', String(Number(button.dataset.sets) === sets));
-    });
     $('battle-options').hidden = !battle;
     $('draw-label').textContent = 'Start ' + (battle ? 'Bataille' : atw ? 'Tour du monde' : 'X01');
     renderCount();
@@ -217,11 +217,13 @@
       if (choosing) {
         box = document.createElement('button');
         box.type = 'button';
-        box.setAttribute('aria-label', player.name + ' : commence');
+        box.setAttribute('aria-label', 'Faire commencer ' + player.name);
         box.setAttribute('aria-pressed', String(index === 0));
         box.addEventListener('click', function () {
           drawn = window.PlayOrder.makeFirst(drawn, player);
           renderOrder();
+          // The rows are rebuilt: keep the focus inside the dialog, on the player who starts.
+          $('order').querySelector('button').focus();
         });
         row.appendChild(box);
       }
@@ -316,9 +318,11 @@
       chip.type = 'button';
       chip.textContent = player.name;
       chip.setAttribute('aria-pressed', String(player === first));
+      chip.setAttribute('aria-label', 'Faire commencer ' + player.name);
       chip.addEventListener('click', function () {
         teams = window.PlayOrder.battleStarter(teams, player);
         renderTeams();
+        $('starter').querySelector('[aria-pressed="true"]').focus();
       });
       return chip;
     });
@@ -385,7 +389,7 @@
     var chosen = chosenPlayers();
     if (chosen.length < 1) return;
     drawn = window.PlayOrder.initialOrder(chosen, selected, startChoice, shuffle);
-    drawCount += 1;
+    if (startChoice !== 'choice') drawCount += 1; // only real draws are counted
     startError.hidden = true;
     renderOrder();
     overlay.hidden = false;
