@@ -53,7 +53,7 @@ least 44px (phone) or 48px (tablet). Icons are simple stroke SVGs. No emoji.
 - Choose **301** or **501**. Both are _double out_: you must finish on a double or the bull.
 - Tick the players for this game from the list of saved players. "Créer un joueur" opens screen 2.
 - "Tirer au sort" shuffles the selected players and shows the **order overlay**: rank, avatar, name and a "Commence" badge on the first player. The overlay offers "Relancer" (reshuffle), "C'est parti" (start the game) and "Modifier la sélection" (close the overlay).
-- The play order is always random. Nobody picks it by hand.
+- The play order is random by default. Since DC-28 a "Qui commence ?" option offers "Tirage au sort" (default) or "Au choix": the order overlay then lists the players in the order they were ticked, and tapping one makes them start (no "Relancer").
 
 ### 2. New player
 

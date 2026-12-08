@@ -525,7 +525,7 @@ h2 {
   color: var(--cream);
 }
 
-.team .order button {
+.order button {
   all: unset;
   box-sizing: border-box;
   display: flex;
@@ -534,6 +534,39 @@ h2 {
   width: 100%;
   min-height: 48px;
   cursor: pointer;
+}
+
+/* Bataille, "Au choix": one chip per player, the one who starts is pressed. */
+.starter-title {
+  margin: 4px 0 8px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 18px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.starter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.starter-chips button {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 2px solid #2e2e2e;
+  background: #1c1c1c;
+  color: var(--text);
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.starter-chips button[aria-pressed='true'] {
+  background: var(--red);
+  border-color: var(--red);
+  color: #ffffff;
 }
 
 .error {
@@ -550,6 +583,11 @@ h2 {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   margin-top: 6px;
+}
+
+/* "Au choix": no "Relancer", "C'est parti" takes the whole width. */
+.dialog-actions.single {
+  grid-template-columns: 1fr;
 }
 
 .btn-primary,
