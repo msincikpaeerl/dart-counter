@@ -4,6 +4,8 @@ User-facing changes, newest first. One entry per merged ticket with a user-visib
 
 ## Unreleased
 
+- **Historique**: a finished game can now be deleted with **Supprimer la partie** at the bottom of its page, after a confirmation. It disappears for good from the history and the statistics; see [Statistics and game history](docs/user/statistics.md#deleting-a-game).
+
 - **Statistiques**, Tour du monde: each player's block now shows the darts needed to finish a game, **Meilleur résultat** (fewest darts) and **Moyenne pour finir**, over the games the player finished (won or finished after the winner), with the number of games they are based on (**Parties finies**); see [Statistics and game history](docs/user/statistics.md).
 
 - **Tour du monde**: the game no longer stops at the winner. The end window has a **Continuer** button that lets the other players finish; each one who finishes is announced with their place (for example _Bob 2e_), finished players show their place in the list, and when everybody is done the window shows the final ranking with the darts each player needed. The game counts as won by the first player as soon as they finish; see [Playing a game](docs/user/playing.md#around-the-world-tour-du-monde).

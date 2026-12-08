@@ -51,6 +51,10 @@ The **Historique** tab lists all finished games, the most recent first. Each lin
 
 Press a game to open it. For an X01 game it shows every visit in order: the round, who threw, the three darts (for example _T20 · T19 · D2_), the points scored and the score left. A bust visit is shown in red with the word « Bust » and scores 0; the winning visit is shown in green. For the other types, the page shows the summary of the game. The back arrow returns to the list you came from.
 
+### Deleting a game
+
+At the bottom of a game's page, **Supprimer la partie** deletes it, for example a test game or a game entered by mistake. The app asks for confirmation first. The deletion is **final**: the game and all its darts disappear from the history and from every player's statistics, and there is no way to get it back. The players themselves are not affected. A game still in progress cannot be deleted (abandon it instead, see [Resuming or abandoning a game](resume-game.md)).
+
 ## Archived players
 
 Archiving a player (see [Managing players](players.md)) only removes them from the list used to choose who plays. Their statistics and their games stay in **Statistiques** and **Historique**, marked « archivé ».
