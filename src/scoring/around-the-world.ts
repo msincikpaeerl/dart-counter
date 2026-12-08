@@ -47,30 +47,48 @@ export function hitsTarget(dart: Dart, target: Target): boolean {
   return target.multiplier === null || dart.multiplier === target.multiplier;
 }
 
+/** A visit of around the world: also tells, for each dart, the target it hit (null for a miss). */
+export interface AroundTheWorldVisit extends Visit {
+  hits: (string | null)[];
+}
+
+/** The shape of an X01 `GameView`, plus the darts each player has thrown since the start. */
+export interface AroundTheWorldView extends GameView {
+  visits: AroundTheWorldVisit[];
+  dartsThrown: Record<string, number>;
+}
+
 /**
  * Rebuilds the game from the darts thrown, in the shape of an X01 `GameView`:
  * `remaining[player]` is the number of targets the player has already hit
  * (their progress), and `Visit.scored` is the number of targets hit in the visit.
  */
-export function getAroundTheWorldView(state: AroundTheWorldState): GameView {
+export function getAroundTheWorldView(state: AroundTheWorldState): AroundTheWorldView {
   const { level, players } = state.config;
   if (players.length === 0) throw new Error('A game needs at least one player');
   const targets = aroundTheWorldTargets(level);
   const progress: Record<string, number> = {};
-  for (const p of players) progress[p] = 0;
+  const dartsThrown: Record<string, number> = {};
+  for (const p of players) {
+    progress[p] = 0;
+    dartsThrown[p] = 0;
+  }
 
-  const visits: Visit[] = [];
+  const visits: AroundTheWorldVisit[] = [];
   let turn = 0;
-  let current: Visit | null = null;
+  let current: AroundTheWorldVisit | null = null;
   let winner: string | null = null;
 
   for (const dart of state.darts) {
     if (winner) break;
     const player = players[turn % players.length] as string;
-    current ??= { player, darts: [], bust: false, scored: 0, finished: false };
+    current ??= { player, darts: [], hits: [], bust: false, scored: 0, finished: false };
     current.darts.push(dart);
+    dartsThrown[player] = (dartsThrown[player] as number) + 1;
     const target = targets[progress[player] as number] as Target;
-    if (hitsTarget(dart, target)) {
+    const hit = hitsTarget(dart, target);
+    current.hits.push(hit ? target.label : null);
+    if (hit) {
       progress[player] = (progress[player] as number) + 1;
       current.scored += 1;
       if (progress[player] === targets.length) {
@@ -86,9 +104,10 @@ export function getAroundTheWorldView(state: AroundTheWorldState): GameView {
   }
 
   if (current) visits.push(current);
-  const open = current as Visit | null;
+  const open = current as AroundTheWorldVisit | null;
   return {
     remaining: progress,
+    dartsThrown,
     visits,
     currentPlayer: winner ? null : (open?.player ?? (players[turn % players.length] as string)),
     dartsLeft: winner ? 0 : DARTS_PER_VISIT - (open?.darts.length ?? 0),

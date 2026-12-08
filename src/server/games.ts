@@ -11,6 +11,7 @@ import {
   getBattleView,
   getGameView,
   suggestCheckout,
+  type AroundTheWorldView,
   type BattleState,
   type Dart,
   type GameState,
@@ -43,14 +44,16 @@ function presentGame(game: Game) {
   };
 }
 
+function aroundTheWorldViewOf(game: Game, records: DartRecord[]): AroundTheWorldView {
+  return getAroundTheWorldView({
+    config: { level: game.level ?? 'beginner', players: game.players.map((p) => String(p.id)) },
+    darts: records.map(toEngineDart),
+  });
+}
+
 /** The scoring engine's view of a game, whatever its type (see `getAroundTheWorldView`). */
 function viewOf(game: Game, records: DartRecord[]): GameView {
-  if (game.type === 'around_the_world') {
-    return getAroundTheWorldView({
-      config: { level: game.level ?? 'beginner', players: game.players.map((p) => String(p.id)) },
-      darts: records.map(toEngineDart),
-    });
-  }
+  if (game.type === 'around_the_world') return aroundTheWorldViewOf(game, records);
   if (game.type === 'battle') {
     const view = getBattleView(battleStateOf(game, records));
     return {
@@ -219,7 +222,7 @@ function presentState(game: Game, records: DartRecord[]) {
  * (targets hit out of the total) and current target; `remaining` is the number of targets hit.
  */
 function presentAroundTheWorldState(game: Game, records: DartRecord[]) {
-  const view = viewOf(game, records);
+  const view = aroundTheWorldViewOf(game, records);
   const targets = aroundTheWorldTargets(game.level ?? 'beginner');
   const lastVisit = view.visits[view.visits.length - 1];
   const open = lastVisit && !isComplete(lastVisit) ? lastVisit : null;
@@ -247,6 +250,8 @@ function presentAroundTheWorldState(game: Game, records: DartRecord[]) {
       game.status === 'abandoned' ? 'abandoned' : winnerId !== null ? 'finished' : 'in_progress',
     remaining: view.remaining,
     progress,
+    // Darts thrown by each player since the start of the game.
+    dartsThrown: view.dartsThrown,
     // The target the current player aims at; the page lights it up on the board.
     target: target
       ? { sector: target.sector, multiplier: target.multiplier, label: target.label }
@@ -259,7 +264,8 @@ function presentAroundTheWorldState(game: Game, records: DartRecord[]) {
     currentVisit: shownVisit
       ? {
           playerId: Number(shownVisit.player),
-          darts: shownVisit.darts.map((dart) => ({ label: dartLabel(dart), score: 0 })),
+          // The target hit, or "M" (miss) when the dart did not hit the target.
+          darts: shownVisit.hits.map((hit) => ({ label: hit ?? 'M', score: 0 })),
           bust: false,
           scored: shownVisit.scored,
         }
