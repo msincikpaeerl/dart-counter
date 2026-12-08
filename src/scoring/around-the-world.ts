@@ -52,10 +52,18 @@ export interface AroundTheWorldVisit extends Visit {
   hits: (string | null)[];
 }
 
-/** The shape of an X01 `GameView`, plus the darts each player has thrown since the start. */
+/**
+ * The shape of an X01 `GameView`, plus the darts each player has thrown since the start.
+ * The game goes on after the winner (the first to finish) so the others can finish too:
+ * `currentPlayer` is null only once every player has finished.
+ */
 export interface AroundTheWorldView extends GameView {
   visits: AroundTheWorldVisit[];
   dartsThrown: Record<string, number>;
+  /** Players who hit their last target, in the order they did (the first one is the winner). */
+  finishers: string[];
+  /** Current round: it goes up each time play comes back round to the start of the order. */
+  round: number;
 }
 
 /**
@@ -77,13 +85,14 @@ export function getAroundTheWorldView(state: AroundTheWorldState): AroundTheWorl
   }
 
   const visits: AroundTheWorldVisit[] = [];
-  let turn = 0;
+  const finishers: string[] = [];
+  let turn = 0; // index in `players` of who throws
+  let round = 1;
   let current: AroundTheWorldVisit | null = null;
-  let winner: string | null = null;
 
   for (const dart of state.darts) {
-    if (winner) break;
-    const player = players[turn % players.length] as string;
+    if (finishers.length === players.length) break;
+    const player = players[turn] as string;
     current ??= { player, darts: [], hits: [], bust: false, scored: 0, finished: false };
     current.darts.push(dart);
     dartsThrown[player] = (dartsThrown[player] as number) + 1;
@@ -95,24 +104,34 @@ export function getAroundTheWorldView(state: AroundTheWorldState): AroundTheWorl
       current.scored += 1;
       if (progress[player] === targets.length) {
         current.finished = true;
-        winner = player;
+        finishers.push(player);
       }
     }
     if (current.finished || current.darts.length === DARTS_PER_VISIT) {
       visits.push(current);
       current = null;
-      turn++;
+      // Next player in the order who has not finished yet.
+      for (let step = 1; step <= players.length; step++) {
+        const next = (turn + step) % players.length;
+        if (finishers.includes(players[next] as string)) continue;
+        if (next <= turn) round++;
+        turn = next;
+        break;
+      }
     }
   }
 
   if (current) visits.push(current);
   const open = current as AroundTheWorldVisit | null;
+  const over = finishers.length === players.length;
   return {
     remaining: progress,
     dartsThrown,
+    finishers,
+    round,
     visits,
-    currentPlayer: winner ? null : (open?.player ?? (players[turn % players.length] as string)),
-    dartsLeft: winner ? 0 : DARTS_PER_VISIT - (open?.darts.length ?? 0),
-    winner,
+    currentPlayer: over ? null : (open?.player ?? (players[turn] as string)),
+    dartsLeft: over ? 0 : DARTS_PER_VISIT - (open?.darts.length ?? 0),
+    winner: finishers[0] ?? null,
   };
 }

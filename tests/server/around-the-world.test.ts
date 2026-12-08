@@ -18,6 +18,9 @@ interface State {
   progress: Record<string, { done: number; total: number; target: string | null }>;
   target: { label: string } | null;
   dartsThrown: Record<string, number>;
+  round: number;
+  ranking: { playerId: number; rank: number; darts: number }[];
+  justFinished: { playerId: number; rank: number } | null;
   currentVisit: { playerId: number; darts: { label: string }[] } | null;
 }
 
@@ -203,5 +206,68 @@ describe('around the world games', () => {
       payload: { target: true },
     });
     expect(refused.statusCode).toBe(400);
+  });
+
+  it('goes on after the winner so the others can finish, and ranks them', async () => {
+    const game = await start('beginner', [alice, bob]);
+    const hitAll = async () => {
+      for (let sector = 1; sector <= 20; sector++) await throwDart(game.id, sector, 1);
+      return throwDart(game.id, 25, 1);
+    };
+    // Alice hits every target; after each of her turns Bob misses three darts.
+    let state = game;
+    for (let sector = 1; sector <= 21; sector++) {
+      state = await throwDart(game.id, sector === 21 ? 25 : sector, 1);
+      if (sector % 3 === 0 && sector < 21) {
+        for (let i = 0; i < 3; i++) state = await throwDart(game.id, 0, 0);
+      }
+    }
+    expect(state).toMatchObject({ winnerId: alice, status: 'finished', currentPlayerId: bob });
+    expect(state.justFinished).toEqual({ playerId: alice, rank: 1 });
+    expect(state.ranking).toEqual([{ playerId: alice, rank: 1, darts: 21 }]);
+    expect((await db.getGame(game.id))?.status).toBe('finished');
+
+    // "Continuer": Bob plays on alone.
+    state = await throwDart(game.id, 0, 0);
+    expect(state.justFinished).toBeNull();
+    expect(state.currentPlayerId).toBe(bob);
+    await throwDart(game.id, 0, 0);
+    state = await throwDart(game.id, 0, 0);
+    expect(state.currentPlayerId).toBe(bob); // Alice is skipped
+
+    // Undo keeps the game finished while the winner stays.
+    state = (
+      await app.inject({ method: 'DELETE', url: `/api/games/${game.id}/darts/last` })
+    ).json<State>();
+    expect(state).toMatchObject({ winnerId: alice, status: 'finished' });
+    expect((await db.getGame(game.id))?.status).toBe('finished');
+
+    await throwDart(game.id, 0, 0);
+    state = await hitAll();
+    expect(state.justFinished).toEqual({ playerId: bob, rank: 2 });
+    expect(state.currentPlayerId).toBeNull();
+    expect(state.ranking.map((r) => [r.playerId, r.rank])).toEqual([
+      [alice, 1],
+      [bob, 2],
+    ]);
+    expect(state.winnerId).toBe(alice);
+    const refused = await app.inject({
+      method: 'POST',
+      url: `/api/games/${game.id}/darts`,
+      payload: { sector: 0 },
+    });
+    expect(refused.statusCode).toBe(409);
+  });
+
+  it('undoing the winner’s last dart reopens the game', async () => {
+    const game = await start('beginner', [alice]);
+    for (let sector = 1; sector <= 20; sector++) await throwDart(game.id, sector, 1);
+    let state = await throwDart(game.id, 25, 1);
+    expect(state).toMatchObject({ winnerId: alice, status: 'finished', round: 7 });
+    state = (
+      await app.inject({ method: 'DELETE', url: `/api/games/${game.id}/darts/last` })
+    ).json<State>();
+    expect(state).toMatchObject({ winnerId: null, status: 'in_progress', currentPlayerId: alice });
+    expect((await db.getGame(game.id))?.status).toBe('in_progress');
   });
 });

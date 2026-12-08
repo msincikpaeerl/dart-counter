@@ -614,6 +614,7 @@
   gap: 10px;
 }
 
+.continue,
 .quit,
 .replay {
   min-height: 52px;
@@ -627,6 +628,54 @@
   font-size: 22px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+
+.winner-name .place {
+  text-transform: none;
+}
+
+.ranking {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: min(320px, 90%);
+}
+
+.ranking-row {
+  display: grid;
+  grid-template-columns: 48px 1fr auto;
+  align-items: baseline;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: #181818;
+  border: 1px solid var(--border);
+}
+
+.ranking-rank {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 800;
+  font-size: 22px;
+  color: var(--cream);
+}
+
+.ranking-name {
+  font-weight: 600;
+}
+
+.ranking-darts {
+  color: var(--muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.continue {
+  background: var(--green);
+  border: 0;
+  color: #ffffff;
 }
 
 .quit {
@@ -928,6 +977,7 @@ button:disabled {
     font-size: 88px;
   }
 
+  .continue,
   .quit,
   .replay {
     min-height: 60px;
