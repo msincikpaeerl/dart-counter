@@ -1,9 +1,12 @@
 import type { FastifyInstance } from 'fastify';
 import {
+  computeAroundTheWorldStats,
   computePlayerStats,
   computeWinStats,
   dartValue,
   getGameView,
+  type AroundTheWorldStats,
+  type FinishedAroundTheWorldInput,
   type FinishedGameInput,
   type FinishedResultInput,
   type PlayerStats,
@@ -100,7 +103,9 @@ function presentHistoryItem(game: FinishedGame) {
   };
 }
 
-type Group = ReturnType<typeof groupOf> & { stats: WinStats | PlayerStats };
+type Group = ReturnType<typeof groupOf> & {
+  stats: WinStats | PlayerStats | AroundTheWorldStats;
+};
 
 /** The statistics of one player, one group per type and combination of options. */
 async function statsGroups(
@@ -119,11 +124,18 @@ async function statsGroups(
   const groups: Group[] = [];
   for (const { group, games: inGroup } of buckets.values()) {
     const id = String(playerId);
-    let stats: WinStats | PlayerStats;
+    let stats: Group['stats'];
     if (group.type === 'x01') {
       const inputs: FinishedGameInput[] = [];
       for (const game of inGroup) inputs.push(x01Input(game, await db.listDarts(game.id)));
       stats = computePlayerStats(id, inputs);
+    } else if (group.type === 'around_the_world') {
+      const inputs: FinishedAroundTheWorldInput[] = [];
+      for (const game of inGroup) {
+        const darts = (await db.listDarts(game.id)).map(toEngineDart);
+        inputs.push({ ...resultOf(game), level: game.level ?? 'beginner', darts });
+      }
+      stats = computeAroundTheWorldStats(id, inputs);
     } else {
       stats = computeWinStats(id, inGroup.map(resultOf));
     }

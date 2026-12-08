@@ -271,6 +271,42 @@ describe('statistics and history API', () => {
     expect(all).toHaveLength(7);
   });
 
+  it('around the world: darts needed to finish, best and average, finished games only', async () => {
+    // Beginner, Alice alone hits 1-20 then the bull: 21 darts in 7 visits.
+    const solo = await db.createAroundTheWorldGame('beginner', [alice]);
+    const all: Throw[] = [...Array.from({ length: 20 }, (_, i): Throw => [i + 1, 1]), [25, 1]];
+    await play(solo.id, [alice], all);
+    await db.setWinner(solo.id, alice);
+    // Beginner, Alice misses three darts first: 24 darts.
+    const slow = await db.createAroundTheWorldGame('beginner', [alice]);
+    await play(slow.id, [alice], [[0, 0], [0, 0], [0, 0], ...all]);
+    await db.setWinner(slow.id, alice);
+
+    type Stats = {
+      gamesFinished: number;
+      bestDarts: number | null;
+      averageDarts: number | null;
+    };
+    const groups = (
+      await app.inject({ method: 'GET', url: `/api/stats/players/${alice}?type=around_the_world` })
+    ).json<{ groups: { label: string; stats: Stats }[] }>().groups;
+    expect(groups).toHaveLength(1);
+    expect(groups[0]?.stats).toMatchObject({ gamesFinished: 2, bestDarts: 21, averageDarts: 22.5 });
+
+    // A player who took part but never finished has no result.
+    const pair = await db.createAroundTheWorldGame('pro', [bob, alice]);
+    await play(pair.id, [bob, alice], [[0, 0]]);
+    await db.setWinner(pair.id, alice); // as if the game had been closed for the test
+    const bobGroups = (
+      await app.inject({ method: 'GET', url: `/api/stats/players/${bob}?type=around_the_world` })
+    ).json<{ groups: { stats: Stats }[] }>().groups;
+    expect(bobGroups[0]?.stats).toMatchObject({
+      gamesFinished: 0,
+      bestDarts: null,
+      averageDarts: null,
+    });
+  });
+
   it('counts a player’s own double out as a double out game', async () => {
     const strict = await db.createPlayer({
       name: 'Dora',

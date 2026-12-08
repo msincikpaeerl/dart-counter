@@ -1,3 +1,4 @@
+import { getAroundTheWorldView, type AroundTheWorldLevel } from './around-the-world.js';
 import { getGameView } from './game.js';
 import type { Dart } from './x01.js';
 
@@ -104,5 +105,49 @@ export function computePlayerStats(
     count180,
     visits100Plus,
     highestCheckout,
+  };
+}
+
+/** A finished around the world game, as its statistics need it. */
+export interface FinishedAroundTheWorldInput extends FinishedResultInput {
+  level: AroundTheWorldLevel;
+  /** Every dart of the game, in throwing order. */
+  darts: readonly Dart[];
+}
+
+/** Around the world figures: the shared ones plus the darts needed to finish. */
+export interface AroundTheWorldStats extends WinStats {
+  /** Games in which the player hit every target (not only the ones they won). */
+  gamesFinished: number;
+  /** Fewest darts the player needed to finish a game; null when they never finished. */
+  bestDarts: number | null;
+  /** Average darts needed to finish, rounded to one decimal; null when they never finished. */
+  averageDarts: number | null;
+}
+
+/**
+ * Statistics of one player over finished around the world games (callers pass one level).
+ * Only the games the player finished count for the darts: a game left before the player
+ * hit every target (after the winner) has no result for them.
+ */
+export function computeAroundTheWorldStats(
+  playerId: string,
+  games: readonly FinishedAroundTheWorldInput[],
+): AroundTheWorldStats {
+  const results: number[] = [];
+  for (const game of games) {
+    if (!game.players.includes(playerId)) continue;
+    const view = getAroundTheWorldView({
+      config: { level: game.level, players: game.players },
+      darts: game.darts,
+    });
+    if (view.finishers.includes(playerId)) results.push(view.dartsThrown[playerId] as number);
+  }
+  const total = results.reduce((sum, darts) => sum + darts, 0);
+  return {
+    ...computeWinStats(playerId, games),
+    gamesFinished: results.length,
+    bestDarts: results.length === 0 ? null : Math.min(...results),
+    averageDarts: results.length === 0 ? null : round1(total / results.length),
   };
 }
