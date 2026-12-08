@@ -4,6 +4,8 @@ User-facing changes, newest first. One entry per merged ticket with a user-visib
 
 ## Unreleased
 
+- **Tour du monde**: the game no longer stops at the winner. The end window has a **Continuer** button that lets the other players finish; each one who finishes is announced with their place (for example _Bob 2e_), finished players show their place in the list, and when everybody is done the window shows the final ranking with the darts each player needed. The game counts as won by the first player as soon as they finish; see [Playing a game](docs/user/playing.md#around-the-world-tour-du-monde).
+
 - **Tour du monde**: entering a dart is now a simple choice between the target and a miss. On the board, the target blinks and the rest is dimmed and counts as **raté**; the keypad shows only two buttons, the target and **Raté**. The player card shows the number of darts thrown since the start of the game instead of the targets hit in the turn, and each dart box shows the target hit or **M** for a miss; see [Playing a game](docs/user/playing.md#around-the-world-tour-du-monde).
 
 - Game screen, every type of game: the **Joueur suivant** button is gone (press **Raté · 0** for each dart not thrown to end a turn early) and **Annuler** moves from the top right corner down to the bottom of the screen, next to **Raté · 0**. At the end of a game, a **Quitter** button next to **Rejouer** goes back to the menu; see [Playing a game](docs/user/playing.md).

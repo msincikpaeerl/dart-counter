@@ -70,8 +70,18 @@ describe('around the world play', () => {
     expect(almost.remaining.A).toBe(20);
     const won = view('beginner', [...darts, d(25, 2)]);
     expect(won.winner).toBe('A');
-    expect(won.currentPlayer).toBeNull();
-    expect(won.dartsLeft).toBe(0);
+    expect(won.finishers).toEqual(['A']);
+    // The others may go on: B throws next, A is skipped from now on.
+    expect(won.currentPlayer).toBe('B');
+    expect(won.dartsLeft).toBe(3);
+  });
+
+  it('the game is over once every player has finished', () => {
+    const all = aroundTheWorldTargets('beginner').map((t) => d(t.sector));
+    const solo = view('beginner', all, ['A']);
+    expect(solo.winner).toBe('A');
+    expect(solo.currentPlayer).toBeNull();
+    expect(solo.dartsLeft).toBe(0);
   });
 
   it('pro: T20 wins', () => {
@@ -90,5 +100,43 @@ describe('around the world darts and hits', () => {
   it('counts the darts each player has thrown since the start', () => {
     const v = view('beginner', [d(1), miss, miss, d(1), d(2)]);
     expect(v.dartsThrown).toEqual({ A: 3, B: 2 });
+  });
+});
+
+describe('around the world after the winner', () => {
+  const all = aroundTheWorldTargets('beginner').map((t) => d(t.sector));
+  /** A hits every target in 7 turns (3 darts each); B and C miss meanwhile. */
+  function aWins(): Dart[] {
+    const darts: Dart[] = [];
+    for (let i = 0; i < all.length; i += 3) {
+      darts.push(...all.slice(i, i + 3), miss, miss, miss, miss, miss, miss);
+    }
+    return darts.slice(0, -6); // A finishes on the last dart of turn 7: B and C did not throw yet
+  }
+
+  it('skips the players who finished and ranks the others as they finish', () => {
+    const afterA = aWins();
+    let v = view('beginner', afterA, ['A', 'B', 'C']);
+    expect(v.finishers).toEqual(['A']);
+    expect(v.currentPlayer).toBe('B');
+    expect(v.round).toBe(7);
+    // B misses a turn, C misses a turn: back to B, not A, in round 8.
+    v = view('beginner', [...afterA, miss, miss, miss, miss, miss, miss], ['A', 'B', 'C']);
+    expect(v.currentPlayer).toBe('B');
+    expect(v.round).toBe(8);
+  });
+
+  it('ends when the last player finishes, with every player ranked', () => {
+    const darts = [...aWins()];
+    // B then C hit every target, three per turn, taking turns.
+    for (let i = 0; i < all.length; i += 3) {
+      darts.push(...all.slice(i, i + 3));
+      darts.push(...all.slice(i, i + 3));
+    }
+    const v = view('beginner', darts, ['A', 'B', 'C']);
+    expect(v.finishers).toEqual(['A', 'B', 'C']);
+    expect(v.winner).toBe('A');
+    expect(v.currentPlayer).toBeNull();
+    expect(v.dartsThrown).toEqual({ A: 21, B: 39, C: 39 });
   });
 });

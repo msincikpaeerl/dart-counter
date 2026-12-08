@@ -108,9 +108,11 @@
         </div>
 
         <div class="overlay" id="winner" role="dialog" aria-label="Fin de partie" hidden>
-          <span class="shot">Game shot !</span>
+          <span class="shot" id="shot">Game shot !</span>
           <span class="winner-name" id="winner-name"></span>
+          <ol class="ranking" id="ranking" hidden></ol>
           <div class="end-buttons">
+            <button type="button" class="continue" id="continue" hidden>Continuer</button>
             <a class="quit" id="quit" href="/">Quitter</a>
             <button type="button" class="replay" id="replay">Rejouer</button>
           </div>

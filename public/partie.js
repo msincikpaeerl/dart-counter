@@ -139,9 +139,9 @@
     });
     board.addEventListener('click', function (event) {
       var target = event.target.closest ? event.target.closest('[data-key]') : null;
-      if (!target || !state || state.winnerId !== null) return;
-      // Around the world: only the zones of the target score, the rest of the board is a miss.
-      // The zone tapped is sent as is and the server judges it against the real target.
+      if (!target || locked()) return;
+      // The zone tapped is sent as is; in around the world the server judges it against the
+      // real target (the dimmed zones can only be a miss).
       send('POST', '/darts', {
         sector: Number(target.getAttribute('data-sector')),
         multiplier: Number(target.getAttribute('data-multiplier')),
@@ -191,14 +191,13 @@
     var box = $('status');
     var node;
     if (atw) {
-      node =
-        state.winnerId === null
-          ? el(
-              'div',
-              'hint',
-              'Cible : ' + targetText(current) + ' · Progression : ' + progressText(current),
-            )
-          : null;
+      node = !endShown()
+        ? el(
+            'div',
+            'hint',
+            'Cible : ' + targetText(current) + ' · Progression : ' + progressText(current),
+          )
+        : null;
     } else if (state.bust) {
       var busted = playerById(state.bust.playerId);
       node = el('div', 'bust', 'Bust ! ' + busted.name + ' reste à ' + state.bust.remaining);
@@ -268,12 +267,12 @@
     });
     // Around the world keypad: the target, or a miss.
     $('atw-hit').addEventListener('click', function () {
-      if (!state || !state.target || state.winnerId !== null) return;
+      if (!state || !state.target || locked()) return;
       // The server hits whatever target is current when this dart arrives.
       send('POST', '/darts', { target: true });
     });
     $('atw-miss').addEventListener('click', function () {
-      if (state && state.winnerId === null) send('POST', '/darts', { sector: 0, multiplier: 0 });
+      if (!locked()) send('POST', '/darts', { sector: 0, multiplier: 0 });
     });
   }
 
@@ -288,7 +287,7 @@
     var dart = window.Keypad.dartFor(key, modifier);
     modifier = 1;
     renderPad();
-    if (!dart || !state || state.winnerId !== null) return;
+    if (!dart || locked()) return;
     send('POST', '/darts', dart);
   }
 
@@ -348,7 +347,7 @@
       });
     }
     // Around the world: the zones that are not the target are dimmed (a tap there is a miss).
-    var rest = atw && state.target && state.winnerId === null ? 'seg off' : 'seg';
+    var rest = atw && state.target && !locked() ? 'seg off' : 'seg';
     var zones = $('board').querySelectorAll('[data-key]');
     for (var i = 0; i < zones.length; i++) {
       zones[i].setAttribute('class', classes[zones[i].getAttribute('data-key')] || rest);
@@ -448,6 +447,43 @@
   }
 
   var atw = false; // the game is an around the world game
+  /** Around the world: the "Continuer" pressed for this finish (player and darts thrown). */
+  var continuedKey = null;
+
+  /** Key of the finish shown by the end window, so "Continuer" closes it for good. */
+  function finishKey() {
+    if (!atw || !state.justFinished) return null;
+    var total = 0;
+    Object.keys(state.dartsThrown).forEach(function (playerId) {
+      total += state.dartsThrown[playerId];
+    });
+    return state.justFinished.playerId + ':' + total;
+  }
+
+  /** Whether the end window is shown. */
+  function endShown() {
+    if (!atw) return state.winnerId !== null;
+    var key = finishKey();
+    return state.currentPlayerId === null || (key !== null && key !== continuedKey);
+  }
+
+  /** Whether darts can be entered now (nobody to throw, or the end window is open). */
+  function locked() {
+    return !state || state.currentPlayerId === null || endShown();
+  }
+
+  /** "1er", "2e", "3e" ... */
+  function ordinal(rank) {
+    return rank === 1 ? '1er' : rank + 'e';
+  }
+
+  /** Rank of a player who finished around the world, or null. */
+  function rankOf(player) {
+    var entry = (state.ranking || []).filter(function (r) {
+      return r.playerId === player.id;
+    })[0];
+    return entry ? entry.rank : null;
+  }
 
   /** Progress of a player in around the world, e.g. "3 / 21". */
   function progressText(player) {
@@ -471,7 +507,7 @@
   function atwZones() {
     var t = state.target;
     var classes = {};
-    if (!t || state.winnerId !== null) return classes;
+    if (!t || locked()) return classes;
     var keys;
     if (t.sector === 25) keys = ['sb', 'db'];
     else if (t.multiplier === 1) keys = [zoneKey(t.sector, 1, 'i'), zoneKey(t.sector, 1, 'o')];
@@ -491,13 +527,21 @@
 
   function render() {
     atw = state.type === 'around_the_world';
-    var won = state.winnerId !== null;
     if (state.type === 'battle') {
       renderBattle();
       return;
     }
+    var ended = endShown();
+    var ranking = state.ranking || [];
+    // Around the world: the card shows who just finished while the end window is open.
     var current = playerById(
-      state.currentPlayerId !== null ? state.currentPlayerId : state.winnerId,
+      atw && state.justFinished && ended
+        ? state.justFinished.playerId
+        : state.currentPlayerId !== null
+          ? state.currentPlayerId
+          : atw && ranking.length > 0
+            ? ranking[ranking.length - 1].playerId
+            : state.winnerId,
     );
     var remaining = state.remaining[current.id];
 
@@ -559,7 +603,12 @@
       var text = el('div', 'other-text');
       text.appendChild(el('span', 'other-name', player.name));
       var lastLine = el('span', 'other-last');
-      if (atw) {
+      if (atw && rankOf(player) !== null) {
+        lastLine.appendChild(el('span', 'short', 'Terminé'));
+        lastLine.appendChild(
+          el('span', 'long', 'Terminé · ' + dartsText(state.dartsThrown[player.id])),
+        );
+      } else if (atw) {
         lastLine.appendChild(el('span', 'short', progressText(player)));
         lastLine.appendChild(el('span', 'long', 'Progression : ' + progressText(player)));
       } else {
@@ -569,7 +618,15 @@
       text.appendChild(lastLine);
       row.appendChild(text);
       row.appendChild(
-        el('span', 'other-score', atw ? targetText(player) : String(state.remaining[player.id])),
+        el(
+          'span',
+          'other-score',
+          atw
+            ? rankOf(player) !== null
+              ? ordinal(rankOf(player))
+              : targetText(player)
+            : String(state.remaining[player.id]),
+        ),
       );
       rows.push(row);
     }
@@ -585,13 +642,45 @@
         'aria-label',
         state.target ? 'Cible touchée : ' + state.target.label : 'Cible touchée',
       );
-      $('atw-hit').disabled = !state.target || won;
-      $('atw-miss').disabled = won;
+      $('atw-hit').disabled = !state.target || locked();
+      $('atw-miss').disabled = locked();
     }
 
-    $('winner').hidden = !won;
-    if (won) $('winner-name').textContent = current.name + ' gagne';
-    $('miss').disabled = won;
+    $('winner').hidden = !ended;
+    $('continue').hidden = true;
+    $('ranking').hidden = true;
+    $('shot').textContent = 'Game shot !';
+    if (ended && atw) {
+      // The winner gets "Game shot !"; the next ones their rank ("Bob 2e").
+      var rank = rankOf(current) || 1;
+      var over = state.currentPlayerId === null && ranking.length > 1;
+      $('shot').textContent = over ? 'Classement' : rank === 1 ? 'Game shot !' : 'Terminé';
+      if (rank === 1) {
+        $('winner-name').textContent = current.name + ' gagne';
+      } else {
+        // The place keeps its lower case ("2e"), the name is upper case like the winner's.
+        $('winner-name').replaceChildren(
+          document.createTextNode(current.name + ' '),
+          el('span', 'place', ordinal(rank)),
+        );
+      }
+      $('continue').hidden = state.currentPlayerId === null;
+      // Everybody has finished: the final ranking with the darts each player needed.
+      if (state.currentPlayerId === null && ranking.length > 1) {
+        var items = ranking.map(function (entry) {
+          var item = el('li', 'ranking-row');
+          item.appendChild(el('span', 'ranking-rank', ordinal(entry.rank)));
+          item.appendChild(el('span', 'ranking-name', playerById(entry.playerId).name));
+          item.appendChild(el('span', 'ranking-darts', dartsText(entry.darts)));
+          return item;
+        });
+        $('ranking').replaceChildren.apply($('ranking'), items);
+        $('ranking').hidden = false;
+      }
+    } else if (ended) {
+      $('winner-name').textContent = current.name + ' gagne';
+    }
+    $('miss').disabled = locked();
   }
 
   // ---- Server ----
@@ -628,7 +717,12 @@
     send('DELETE', '/darts/last');
   });
   $('miss').addEventListener('click', function () {
-    if (state && state.winnerId === null) send('POST', '/darts', { sector: 0, multiplier: 0 });
+    if (!locked()) send('POST', '/darts', { sector: 0, multiplier: 0 });
+  });
+  // Around the world: closes the end window so the other players can finish.
+  $('continue').addEventListener('click', function () {
+    continuedKey = finishKey();
+    render();
   });
   $('replay').addEventListener('click', function () {
     fetch('/api/games/' + encodeURIComponent(id) + '/rematch', { method: 'POST' })

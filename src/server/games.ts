@@ -226,9 +226,17 @@ function presentAroundTheWorldState(game: Game, records: DartRecord[]) {
   const targets = aroundTheWorldTargets(game.level ?? 'beginner');
   const lastVisit = view.visits[view.visits.length - 1];
   const open = lastVisit && !isComplete(lastVisit) ? lastVisit : null;
-  const visitIndex = open ? view.visits.length - 1 : view.visits.length;
   const winnerId = view.winner ? Number(view.winner) : null;
-  const shownVisit = open ?? (winnerId !== null ? (lastVisit ?? null) : null);
+  // The player who just hit their last target (no dart thrown since): the page shows
+  // "Game shot !" for the winner, "Bob 2e" for the next ones, with "Continuer" if others remain.
+  const justFinished =
+    !open && lastVisit?.finished
+      ? {
+          playerId: Number(lastVisit.player),
+          rank: view.finishers.indexOf(lastVisit.player) + 1,
+        }
+      : null;
+  const shownVisit = open ?? (justFinished ? (lastVisit ?? null) : null);
 
   const lastScores: Record<string, number | null> = {};
   for (const player of game.players) lastScores[player.id] = null;
@@ -256,9 +264,16 @@ function presentAroundTheWorldState(game: Game, records: DartRecord[]) {
     target: target
       ? { sector: target.sector, multiplier: target.multiplier, label: target.label }
       : null,
-    round: Math.floor(visitIndex / game.players.length) + 1,
+    round: view.round,
     currentPlayerId,
     winnerId,
+    // Players who finished, in order: rank 1 is the winner.
+    ranking: view.finishers.map((id, index) => ({
+      playerId: Number(id),
+      rank: index + 1,
+      darts: view.dartsThrown[id] as number,
+    })),
+    justFinished,
     dartsLeft: view.dartsLeft,
     canUndo: records.length > 0,
     currentVisit: shownVisit
@@ -279,11 +294,12 @@ function presentAroundTheWorldState(game: Game, records: DartRecord[]) {
 /** Where the next dart goes (player, visit number, dart number) for the current state. */
 function nextSlot(game: Game, records: DartRecord[]) {
   const view = viewOf(game, records);
-  const used = view.winner ? DARTS_PER_VISIT : DARTS_PER_VISIT - view.dartsLeft;
+  const used = DARTS_PER_VISIT - view.dartsLeft;
   const last = view.visits[view.visits.length - 1];
   const open = last && !isComplete(last);
   return {
-    won: view.winner !== null,
+    // Nobody throws any more. Around the world goes on after the winner until all have finished.
+    over: view.currentPlayer === null,
     playerId: Number(view.currentPlayer),
     visitNumber: open ? view.visits.length : view.visits.length + 1,
     dartNumber: open ? used + 1 : 1,
@@ -317,7 +333,10 @@ async function recordDart(db: Database, game: Game, dart: Dart): Promise<DartRec
   const visit = after.visits[after.visits.length - 1];
   record.bust = visit?.bust === true && visit.darts.length === slot.dartNumber;
   await db.addDart(game.id, record);
-  if (after.winner) await db.setWinner(game.id, Number(after.winner));
+  // The game is finished (and counts in the statistics) from the winner's last dart on.
+  if (after.winner && !viewOf(game, records).winner) {
+    await db.setWinner(game.id, Number(after.winner));
+  }
   return [...records, record];
 }
 
@@ -442,7 +461,7 @@ export function registerGameRoutes(app: FastifyInstance, db: Database): void {
     const game = await load(request.params.id);
     if (!game) return reply.code(404).send({ error: 'Partie introuvable.' });
     const records = await db.listDarts(game.id);
-    if (game.status === 'finished' || nextSlot(game, records).won) {
+    if (game.status === 'finished' || nextSlot(game, records).over) {
       return reply.code(409).send({ error: 'La partie est terminée.' });
     }
     await db.abandonGame(game.id);
@@ -468,7 +487,7 @@ export function registerGameRoutes(app: FastifyInstance, db: Database): void {
     if (!dart) return reply.code(400).send({ error: 'Fléchette invalide.' });
     if (game.status === 'abandoned') return reply.code(409).send(ABANDONED);
     const records = await db.listDarts(game.id);
-    if (nextSlot(game, records).won) {
+    if (nextSlot(game, records).over) {
       return reply.code(409).send({ error: 'La partie est terminée.' });
     }
     return presentState(
@@ -486,7 +505,9 @@ export function registerGameRoutes(app: FastifyInstance, db: Database): void {
     if (records.length === 0) return presentState(game, records);
     await db.removeLastDart(game.id);
     const remaining = records.slice(0, -1);
-    if (viewOf(game, records).winner) await db.setWinner(game.id, null);
+    if (viewOf(game, records).winner && !viewOf(game, remaining).winner) {
+      await db.setWinner(game.id, null);
+    }
     return presentState(game, remaining);
   });
 

@@ -79,7 +79,13 @@ The screen shows, instead of a score:
 - in the three boxes of the turn, the target each dart hit, or **M** (miss) when it missed; next to them, the number of darts the player has thrown since the start of the game (for example _14 fléchettes_);
 - for each other player, their own target and their progression.
 
-When someone hits the last target (the bull in Débutant, T20 in Professionnel), the **Game shot !** window shows the winner and the game ends. **Rejouer** starts a new game with the same players and level; **Quitter** goes back to the menu.
+When someone hits the last target (the bull in Débutant, T20 in Professionnel), the **Game shot !** window shows the winner. The game is won and counted in the statistics from that moment. The window offers:
+
+- **Continuer**, when other players have not finished yet: the window closes and the others keep playing, in the same order, skipping the players who have finished. Each time another player finishes, the window shows their place, for example _Bob 2e_, with **Continuer** again while someone is still playing.
+- **Rejouer**: a new game with the same players and level.
+- **Quitter**: back to the menu.
+
+The finished players stay in the list with their place (_1er_, _2e_ …). When the last player finishes, the window shows the final ranking with the number of darts each player needed. **Annuler** works at any time, also after **Continuer**: undoing the winner's last dart reopens the game.
 
 Finished around the world games appear in the statistics and history, with their level (see [Statistics and game history](statistics.md)).
 
