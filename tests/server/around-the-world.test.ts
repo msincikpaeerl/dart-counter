@@ -88,9 +88,9 @@ describe('around the world games', () => {
     await throwDart(game.id, 0, 0);
     const state = await throwDart(game.id, 0, 0);
     expect(state.currentPlayerId).toBe(bob);
-    const next = (
-      await app.inject({ method: 'POST', url: `/api/games/${game.id}/next` })
-    ).json<State>();
+    await throwDart(game.id, 0, 0);
+    await throwDart(game.id, 0, 0);
+    const next = await throwDart(game.id, 0, 0);
     expect(next.currentPlayerId).toBe(alice);
   });
 

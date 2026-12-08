@@ -41,7 +41,7 @@
   flex-direction: column;
 }
 
-.mode {
+.game-mode {
   font-family: 'Barlow Condensed', sans-serif;
   font-weight: 800;
   font-size: 22px;
@@ -55,25 +55,6 @@
   font-size: 13px;
   color: var(--muted);
   font-weight: 600;
-}
-
-.undo {
-  height: 44px;
-  padding: 0 14px;
-  border-radius: 22px;
-  background: #1b1b1b;
-  border: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--cream);
-  font-weight: 600;
-  font-size: 15px;
-}
-
-.undo:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
 }
 
 .current {
@@ -594,6 +575,14 @@
   padding: 0 12px;
 }
 
+.end-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.quit,
 .replay {
   min-height: 52px;
   padding: 0 28px;
@@ -608,6 +597,15 @@
   text-transform: uppercase;
 }
 
+.quit {
+  display: inline-flex;
+  align-items: center;
+  background: #1b1b1b;
+  border: 1px solid var(--border);
+  color: var(--text);
+  text-decoration: none;
+}
+
 .actions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -615,7 +613,7 @@
 }
 
 .miss,
-.next {
+.undo {
   min-height: 56px;
   border-radius: 14px;
   font-family: 'Barlow Condensed', sans-serif;
@@ -631,14 +629,23 @@
   color: var(--text);
 }
 
-.next {
-  background: var(--cream);
-  border: 0;
-  color: #111111;
+.undo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #1b1b1b;
+  border: 1px solid var(--border);
+  color: var(--cream);
 }
 
 button:disabled {
   cursor: not-allowed;
+}
+
+.miss:disabled,
+.undo:disabled {
+  opacity: 0.4;
 }
 
 /* ---- Tablet ---- */
@@ -750,19 +757,12 @@ button:disabled {
     padding-left: 4px;
   }
 
-  .mode {
+  .game-mode {
     font-size: 26px;
   }
 
   .round {
     font-size: 14px;
-  }
-
-  .undo {
-    height: 48px;
-    padding: 0 16px;
-    gap: 8px;
-    font-size: 16px;
   }
 
   .current .avatar {
@@ -886,6 +886,7 @@ button:disabled {
     font-size: 88px;
   }
 
+  .quit,
   .replay {
     min-height: 60px;
     padding: 0 36px;
@@ -893,7 +894,7 @@ button:disabled {
   }
 
   .miss,
-  .next {
+  .undo {
     min-height: 64px;
     border-radius: 16px;
     font-size: 24px;

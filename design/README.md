@@ -24,20 +24,20 @@ The UI copy is in **French** and must stay in French in the app.
 
 Colours come from a Winmau dartboard.
 
-| Token            | Value                     | Use                                                                    |
-| ---------------- | ------------------------- | ---------------------------------------------------------------------- |
-| `bg`             | `#0E0E0E`                 | App background                                                         |
-| `surface`        | `#161616` / `#181818`     | Cards, list rows                                                       |
-| `surface-raised` | `#1B1B1B` / `#1F1F1F`     | Secondary buttons, selected rows                                       |
-| `border`         | `#262626` / `#333333`     | Hairlines                                                              |
-| `board-black`    | `#151515`                 | Dartboard black segments                                               |
-| `cream`          | `#EFDCB0`                 | Dartboard light segments, primary accent text, "Joueur suivant" button |
-| `red`            | `#D9261C`                 | Primary CTA, active player frame, double ring, bull                    |
-| `green`          | `#0B8A3C`                 | Save button, finish banner, triple ring, outer bull                    |
-| `text`           | `#F4F1EA`                 | Body text                                                              |
-| `text-muted`     | `#9A9A9A`                 | Labels, secondary text                                                 |
-| `finish-bg`      | `#10301C`, text `#7FE0A3` | Checkout banner                                                        |
-| `bust-bg`        | `#3A0F0C`, text `#FFD9D6` | Bust message                                                           |
+| Token            | Value                     | Use                                                            |
+| ---------------- | ------------------------- | -------------------------------------------------------------- |
+| `bg`             | `#0E0E0E`                 | App background                                                 |
+| `surface`        | `#161616` / `#181818`     | Cards, list rows                                               |
+| `surface-raised` | `#1B1B1B` / `#1F1F1F`     | Secondary buttons, selected rows                               |
+| `border`         | `#262626` / `#333333`     | Hairlines                                                      |
+| `board-black`    | `#151515`                 | Dartboard black segments                                       |
+| `cream`          | `#EFDCB0`                 | Dartboard light segments, primary accent text, "Annuler" label |
+| `red`            | `#D9261C`                 | Primary CTA, active player frame, double ring, bull            |
+| `green`          | `#0B8A3C`                 | Save button, finish banner, triple ring, outer bull            |
+| `text`           | `#F4F1EA`                 | Body text                                                      |
+| `text-muted`     | `#9A9A9A`                 | Labels, secondary text                                         |
+| `finish-bg`      | `#10301C`, text `#7FE0A3` | Checkout banner                                                |
+| `bust-bg`        | `#3A0F0C`, text `#FFD9D6` | Bust message                                                   |
 
 Typography (Google Fonts): **Barlow Condensed** 600/700/800 for numbers,
 titles and buttons (uppercase, letter-spacing 0.04–0.12em); **Barlow**
@@ -63,13 +63,13 @@ least 44px (phone) or 48px (tablet). Icons are simple stroke SVGs. No emoji.
 
 ### 3. Game in progress
 
-- Header: mode, current round (manche), back to setup and **Annuler** (undo the last dart, any number of times, including across turns).
+- Header: mode, current round (manche) and back to setup.
 - Active player card: avatar, name, big remaining score, the three dart slots of the current visit and the visit total.
 - Other players appear in **play order after the current player**, with their remaining score and last visit.
 - **Input switch "Cible / Pavé numérique"**:
   - _Cible_: SVG dartboard. Every segment can be tapped: inner single, triple, outer single and double for each number, plus the outer bull (25) and the bull (50).
   - _Pavé_: Simple / Double / Triple toggles, keys 1–20, then 25 and Bull. Keys tint red for Double and green for Triple and show their labels ("D16", "T20"). The modifier goes back to Simple after each dart. Triple 25 is disabled. Double 25 = Bull.
-- "Raté · 0" records a miss. "Joueur suivant" ends the visit early.
+- Under the input: "Raté · 0" records a miss (also used to end a visit early) and **Annuler** undoes the last dart, any number of times, including across turns. (The mockups still show "Joueur suivant" and Annuler in the header: both changed in DC-22.)
 - **Checkout hint**: when remaining ≤ 170 and a finish exists with the darts left, a "Finish" banner shows the combination (for example T15 · D18). The **first target blinks** on the board, or on the keypad key and its modifier. The other targets are outlined.
 - **Bust** (remaining below 0, exactly 1, or 0 without a double): the visit scores nothing, the score goes back to its value at the start of the visit, a red message shows and play passes to the next player.
-- **Win**: a "Game shot !" overlay with the winner and a "Rejouer" button.
+- **Win**: a "Game shot !" overlay with the winner, a "Quitter" button (back to the menu) and a "Rejouer" button.

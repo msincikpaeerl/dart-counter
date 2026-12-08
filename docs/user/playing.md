@@ -4,7 +4,7 @@ The game page opens when you press **C’est parti** (see [Starting a game](new-
 
 ## What you see
 
-- **The top bar** shows the game (for example _X01 · 701 · Double out_: the type of game, the starting score and the finish chosen for the game; when the game is simple out but some players have **Double out forcé**, their names are listed) and the round (**Manche**). The arrow on the left leaves the game and goes back to the menu. **Annuler** undoes the last dart.
+- **The top bar** shows the game (for example _X01 · 701 · Double out_: the type of game, the starting score and the finish chosen for the game; when the game is simple out but some players have **Double out forcé**, their names are listed) and the round (**Manche**). The arrow on the left leaves the game and goes back to the menu.
 - **The player card** (red frame) belongs to the person who throws. It shows their name, their remaining score in large figures, the three darts of the current turn and the total of the turn.
 - **The other players** are listed below, in the order they will throw after the current player, with their remaining score and the score of their last turn.
 - **The board** fills the rest of the screen. The numbers 1 to 20 around it are shown in a light, bright, non-bold type so they stay easy to read on a phone; they are only labels, tapping a number itself does nothing special.
@@ -19,8 +19,10 @@ Tap the zone of the board where the dart landed:
 
 The dart is saved on the server at once and the scores update. After three darts, the turn passes to the next player by itself.
 
-- **Raté · 0**: the dart missed the board; it counts as a dart worth 0.
-- **Joueur suivant**: ends the turn early, for example when a player has thrown only one or two darts. The darts not thrown count as 0.
+Two buttons sit under the board:
+
+- **Raté · 0**: the dart missed the board; it counts as a dart worth 0. To end a turn early (a player threw only one or two darts), press it for each dart not thrown.
+- **Annuler**: undoes the last dart (see [Correcting a mistake](#correcting-a-mistake)).
 
 ## Finishing a game
 
@@ -33,7 +35,7 @@ The top bar shows the rule of the player whose turn it is (_Simple out_ or _Doub
 
 - When a finish is possible with the darts you have left (a score of 180 or less in simple out, 170 or less in double out), a green **Finish** banner shows the darts to aim for, for example _T15 · D18_. It matches the rule of the player whose turn it is: in simple out the last target can be a single or a triple. The first target blinks on the board or on the keypad; the other targets have a white outline.
 - **Bust**: if a dart takes you below 0 the whole turn scores nothing. For a player with **Double out forcé**, leaving 1, or reaching 0 without a double, is a bust too. After a bust, your score goes back to what it was at the start of the turn, a red message tells you so, and the turn passes to the next player.
-- When someone checks out, a **Game shot !** window shows the winner. Press **Rejouer** to start a new game with the same players and the same type of game, starting score and finish. The order of play is drawn again at random.
+- When someone checks out, a **Game shot !** window shows the winner. Press **Rejouer** to start a new game with the same players and the same type of game, starting score and finish. The order of play is drawn again at random. Press **Quitter** to go back to the menu.
 
 ## Bataille
 
@@ -45,9 +47,9 @@ In a Bataille game (see [Starting a game](new-game.md#bataille-by-teams)) the to
 
 Teams alternate: one player of a team throws their three darts, then a player of the other team, and so on. When a team has several players, they follow each other in turn each time it is the team's turn.
 
-Darts are entered as in any game (board or keypad, **Raté · 0**, **Joueur suivant**, **Annuler**). The total of a turn is **taken off the hit points of the opposing team** as the darts are entered; a team never attacks itself. There is no bust.
+Darts are entered as in any game (board or keypad, **Raté · 0**, **Annuler**). The total of a turn is **taken off the hit points of the opposing team** as the darts are entered; a team never attacks itself. There is no bust.
 
-As soon as a team has no hit points left, it has lost: the turn stops at that dart, and the window **Équipe N gagne** names the winning team and its players. **Rejouer** starts a new game with the same teams and a new order inside each team. **Annuler** reopens a finished game by undoing the last dart.
+As soon as a team has no hit points left, it has lost: the turn stops at that dart, and the window **Équipe N gagne** names the winning team and its players. **Rejouer** starts a new game with the same teams and a new order inside each team; **Quitter** goes back to the menu. **Annuler** reopens a finished game by undoing the last dart.
 
 A Bataille game can be resumed or abandoned like any other (see [Resuming or abandoning a game](resume-game.md)). Finished Bataille games appear in the statistics and history (see [Statistics and game history](statistics.md)).
 
@@ -59,7 +61,7 @@ If you reload the page or come back to the game later, it is shown exactly where
 
 ## Around the world (Tour du monde)
 
-In this game each player goes through a list of targets, in order. The first player to hit the last one wins. Everything else works as described above: you tap the board or use the keypad, **Raté · 0**, **Joueur suivant** and **Annuler** work the same, and the game can be resumed or abandoned.
+In this game each player goes through a list of targets, in order. The first player to hit the last one wins. Everything else works as described above: you tap the board or use the keypad, **Raté · 0** and **Annuler** work the same, and the game can be resumed or abandoned.
 
 - **Débutant**: the targets are the numbers **1 to 20**, then the **bull** (25 or 50). Single, double and triple all count the same: for the target 7, any dart in the 7 section moves you on.
 - **Professionnel**: the targets are **S1, D1, T1, S2, D2, T2 … S20, D20, T20** (S = single, D = double, T = triple), 60 in all. Only the exact ring counts: when the target is D7, a single 7 or a triple 7 does nothing.
@@ -72,7 +74,7 @@ The screen shows, instead of a score:
 - for each other player, their own target and their progression;
 - on the board, the zones of the current target blink.
 
-When someone hits the last target (the bull in Débutant, T20 in Professionnel), the **Game shot !** window shows the winner and the game ends. **Rejouer** starts a new game with the same players and level.
+When someone hits the last target (the bull in Débutant, T20 in Professionnel), the **Game shot !** window shows the winner and the game ends. **Rejouer** starts a new game with the same players and level; **Quitter** goes back to the menu.
 
 Finished around the world games appear in the statistics and history, with their level (see [Statistics and game history](statistics.md)).
 

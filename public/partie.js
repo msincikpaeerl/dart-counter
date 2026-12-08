@@ -431,7 +431,6 @@
           .join(', ');
     }
     $('miss').disabled = won;
-    $('next').disabled = won;
   }
 
   var atw = false; // the game is an around the world game
@@ -564,7 +563,6 @@
     $('winner').hidden = !won;
     if (won) $('winner-name').textContent = current.name + ' gagne';
     $('miss').disabled = won;
-    $('next').disabled = won;
   }
 
   // ---- Server ----
@@ -602,9 +600,6 @@
   });
   $('miss').addEventListener('click', function () {
     if (state && state.winnerId === null) send('POST', '/darts', { sector: 0, multiplier: 0 });
-  });
-  $('next').addEventListener('click', function () {
-    if (state && state.winnerId === null) send('POST', '/next');
   });
   $('replay').addEventListener('click', function () {
     fetch('/api/games/' + encodeURIComponent(id) + '/rematch', { method: 'POST' })
