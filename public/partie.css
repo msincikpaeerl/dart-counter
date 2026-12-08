@@ -86,6 +86,14 @@
   min-width: 0;
 }
 
+/* X01 legs and sets won, under the name of the current player. */
+.match-score {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--cream);
+  font-variant-numeric: tabular-nums;
+}
+
 .your-turn {
   font-size: 12px;
   font-weight: 700;

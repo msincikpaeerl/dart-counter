@@ -11,6 +11,8 @@ The home page of Dart Counter is the game setup screen. You choose the type of g
    - **X01** has these options:
      - **Score de départ**: **301**, **501** or **701**. 501 is selected at first.
      - **Finish**: **Simple out** (selected at first) or **Double out**. With simple out, a player finishes by reaching exactly 0 with any dart. With double out, every player must finish on a double or on the bull; any other last dart is a bust and the turn is cancelled.
+     - **Legs par set · au meilleur de**: **1** (selected at first), **3**, **5** or **7**. A leg is one game from the starting score down to 0; a set is won by the first player to win the majority of its legs (2 legs out of 3, 3 out of 5, 4 out of 7).
+     - **Sets · au meilleur de**: **1** (selected at first), **3** or **5**. The game is won by the first player to win the majority of the sets. With 1 and 1, the game is a single leg, as before. See [Legs and sets](playing.md#legs-and-sets).
 
    The finish you choose applies to all players of the game. A player who has the option **Double out forcé** on their profile (see [Managing players](players.md)) always has to double out, even when the game is set to simple out.
 

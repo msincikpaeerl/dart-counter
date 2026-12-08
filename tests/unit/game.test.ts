@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   createGame,
   getGameView,
+  majorityOf,
   throwDart,
   undoDart,
   type Dart,
@@ -170,5 +171,73 @@ describe('undo', () => {
     const view = getGameView(undoDart(play(newGame(40), D(20))));
     expect(view.winner).toBeNull();
     expect(view.remaining.A).toBe(40);
+  });
+});
+
+describe('legs and sets', () => {
+  const t20: Dart = { sector: 20, multiplier: 3 };
+  const miss: Dart = { sector: 0, multiplier: 1 };
+  const one: Dart = { sector: 1, multiplier: 1 };
+  /** 301 simple out in two visits: 180, then T20 T20 1. */
+  const checkout = [t20, t20, t20];
+  const finish = [t20, t20, one];
+  const pass = [miss, miss, miss];
+  const view = (darts: Dart[], legs = 1, sets = 1, players = ['A', 'B']) =>
+    getGameView({ config: { startScore: 301, players, legs, sets }, darts });
+
+  it('needs a majority of legs: best of 3 = first to 2', () => {
+    expect(majorityOf(1)).toBe(1);
+    expect(majorityOf(3)).toBe(2);
+    expect(majorityOf(5)).toBe(3);
+    expect(majorityOf(7)).toBe(4);
+  });
+
+  it('a checkout wins the leg; scores reset and the next player opens the next leg', () => {
+    const v = view([...checkout, ...pass, ...finish], 3);
+    expect(v.winner).toBeNull();
+    expect(v.legsWon).toEqual({ A: 1, B: 0 });
+    expect(v.leg).toBe(2);
+    expect(v.remaining).toEqual({ A: 301, B: 301 });
+    expect(v.currentPlayer).toBe('B'); // B opens leg 2
+    expect(v.round).toBe(1);
+    expect(v.visits.at(-1)).toMatchObject({ finished: true, leg: 1, set: 1 });
+  });
+
+  it('wins the game with the majority of legs', () => {
+    // Leg 1: A wins. Leg 2 (B opens): B passes, A wins again.
+    const v = view([...checkout, ...pass, ...finish, ...pass, ...checkout, ...pass, ...finish], 3);
+    expect(v.winner).toBe('A');
+    expect(v.currentPlayer).toBeNull();
+    expect(v.legsWon.A).toBe(2);
+    expect(v.setsWon.A).toBe(1);
+  });
+
+  it('sets: legs start again from 0 at each new set, the majority of sets wins', () => {
+    const legA = [...checkout, ...pass, ...finish]; // when A opens
+    const legAWhenBOpens = [...pass, ...checkout, ...pass, ...finish];
+    // Best of 3 sets of 1 leg: A wins leg 1 (set 1), leg 2 (set 2).
+    let v = view(legA, 1, 3);
+    expect(v.setsWon).toEqual({ A: 1, B: 0 });
+    expect(v.legsWon).toEqual({ A: 0, B: 0 });
+    expect(v.set).toBe(2);
+    v = view([...legA, ...legAWhenBOpens], 1, 3);
+    expect(v.winner).toBe('A');
+    // Best of 3 sets of 3 legs: after two legs A has the first set.
+    v = view([...legA, ...legAWhenBOpens], 3, 3);
+    expect(v.winner).toBeNull();
+    expect(v.setsWon.A).toBe(1);
+    expect(v.legsWon.A).toBe(0);
+    expect(v.set).toBe(2);
+    expect(v.leg).toBe(3);
+    expect(v.currentPlayer).toBe('A'); // the opener moves on at every leg
+  });
+
+  it('counts the rounds inside the current leg', () => {
+    expect(view([...checkout, ...pass], 3).round).toBe(2);
+    expect(view([...checkout, ...pass, ...finish], 3).round).toBe(1);
+  });
+
+  it('refuses an even best-of count', () => {
+    expect(() => createGame({ startScore: 301, players: ['A'], legs: 2 })).toThrow();
   });
 });

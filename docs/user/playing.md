@@ -37,6 +37,17 @@ The top bar shows the rule of the player whose turn it is (_Simple out_ or _Doub
 - **Bust**: if a dart takes you below 0 the whole turn scores nothing. For a player with **Double out forcé**, leaving 1, or reaching 0 without a double, is a bust too. After a bust, your score goes back to what it was at the start of the turn, a red message tells you so, and the turn passes to the next player.
 - When someone checks out, a **Game shot !** window shows the winner. Press **Rejouer** to start a new game with the same players and the same type of game, starting score and finish. The order of play is drawn again at random. Press **Quitter** to go back to the menu.
 
+## Legs and sets
+
+When the X01 game is played over several legs or sets (see [Starting a game](new-game.md)):
+
+- The line under the title shows where you are, for example _Set 1/3 · Leg 2/5 · Manche 1_: set 1 of a best of 3, leg 2 of a best of 5 legs per set, first round of the leg.
+- The player card shows the sets and legs won by the player (_Sets 1 · Legs 2_), and so does the list of the other players (_S1 L2_ on a phone).
+- A checkout wins the **leg**: a green **Leg gagné** banner names the player and their legs, every score goes back to the starting score and the next leg starts. The player who opens the leg changes at each leg, following the order of play.
+- The first player to win the majority of the legs of a set wins the **set** (**Set gagné** banner); the legs start again from 0 for the next set.
+- The first player to win the majority of the sets wins the game: the **Game shot !** window shows the winner. **Rejouer** keeps the same format.
+- **Annuler** can go back across a leg or a set: undoing the checkout dart reopens the leg where it was.
+
 ## Bataille
 
 In a Bataille game (see [Starting a game](new-game.md#bataille-by-teams)) the top bar shows _Bataille · 500 PV_ (or 1000, 2000) and the screen has a different layout:

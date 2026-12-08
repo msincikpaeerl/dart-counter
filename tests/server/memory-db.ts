@@ -22,13 +22,19 @@ export function createMemoryDb(options: { down?: boolean } = {}): Database {
   const darts = new Map<number, DartRecord[]>();
   const results = new Map<number, { winnerId: number; finishedAt: string }>();
 
+  let lastGameId = 0;
+
   function add(
-    options: Pick<Game, 'type' | 'mode' | 'doubleOut' | 'level'> & { teams?: Game['teams'] },
+    options: Pick<Game, 'type' | 'mode' | 'doubleOut' | 'level'> &
+      Partial<Pick<Game, 'teams' | 'legs' | 'sets'>>,
     playerIds: number[],
   ): Game {
     const game: Game = {
-      id: games.length + 1,
+      // Ids are never reused, even after a game is deleted.
+      id: ++lastGameId,
       teams: null,
+      legs: 1,
+      sets: 1,
       ...options,
       status: 'in_progress',
       players: playerIds.map((id) => {
@@ -44,7 +50,14 @@ export function createMemoryDb(options: { down?: boolean } = {}): Database {
   return {
     async createGame(mode, playerIds, options = {}) {
       return add(
-        { type: 'x01', mode, doubleOut: options.doubleOut ?? false, level: null },
+        {
+          type: 'x01',
+          mode,
+          doubleOut: options.doubleOut ?? false,
+          level: null,
+          legs: options.legs ?? 1,
+          sets: options.sets ?? 1,
+        },
         playerIds,
       );
     },

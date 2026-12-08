@@ -119,4 +119,13 @@ ALTER TABLE games ADD CONSTRAINT games_type_options_check CHECK (
 ALTER TABLE game_players ADD COLUMN team smallint CHECK (team IN (1, 2));
 `,
   },
+  {
+    name: '0006_x01_legs_and_sets',
+    sql: `
+-- X01 match format, as "best of" counts: legs per set (1, 3, 5 or 7) and sets (1, 3 or 5).
+-- 1 and 1 is a single leg, as every game before this migration.
+ALTER TABLE games ADD COLUMN legs smallint NOT NULL DEFAULT 1 CHECK (legs IN (1, 3, 5, 7));
+ALTER TABLE games ADD COLUMN sets smallint NOT NULL DEFAULT 1 CHECK (sets IN (1, 3, 5));
+`,
+  },
 ];

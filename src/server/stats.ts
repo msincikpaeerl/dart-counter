@@ -46,7 +46,16 @@ function optionsOf(game: Game, playerId?: number): string {
   if (game.type === 'battle') return `${game.mode ?? 500} points de vie`;
   const double =
     playerId === undefined ? game.doubleOut : doubleOutPlayerIds(game).includes(String(playerId));
-  return `${game.mode ?? 501} · ${double ? 'Double out' : 'Simple out'}`;
+  const format = formatLabel(game.legs, game.sets);
+  return `${game.mode ?? 501} · ${double ? 'Double out' : 'Simple out'}${format ? ` · ${format}` : ''}`;
+}
+
+/** X01 match format in words, e.g. "Au meilleur de 3 sets de 5 legs"; empty for a single leg. */
+export function formatLabel(legs: number, sets: number): string {
+  if (sets > 1 && legs > 1) return `Au meilleur de ${sets} sets de ${legs} legs`;
+  if (sets > 1) return `Au meilleur de ${sets} sets`;
+  if (legs > 1) return `Au meilleur de ${legs} legs`;
+  return '';
 }
 
 /** One group of statistics = one type and one combination of options. */
@@ -66,6 +75,8 @@ function x01Input(game: FinishedGame, records: DartRecord[]): FinishedGameInput 
     startScore: game.mode ?? 501,
     players: game.players.map((p) => String(p.id)),
     doubleOutPlayers: doubleOutPlayerIds(game),
+    legs: game.legs,
+    sets: game.sets,
     darts: records.map(toEngineDart),
     winner: game.winnerId === null ? null : String(game.winnerId),
   };
@@ -96,6 +107,8 @@ function presentHistoryItem(game: FinishedGame) {
     mode: game.mode,
     level: game.level,
     doubleOut: game.doubleOut,
+    legs: game.legs,
+    sets: game.sets,
     finishedAt: game.finishedAt,
     players: game.players.map(presentPlayer),
     winner: winner ? presentPlayer(winner) : null,
@@ -214,16 +227,27 @@ export function registerStatsRoutes(app: FastifyInstance, db: Database): void {
         startScore,
         players: game.players.map((p) => String(p.id)),
         doubleOutPlayers: doubleOutPlayerIds(game),
+        legs: game.legs,
+        sets: game.sets,
       },
       darts: records.map(toEngineDart),
     });
     const remaining: Record<string, number> = {};
-    for (const p of game.players) remaining[p.id] = startScore;
+    let leg = 0;
+    let firstOfLeg = 0;
     const visits = view.visits.map((visit, index) => {
+      if (visit.leg !== leg) {
+        // Every leg starts again from the starting score.
+        leg = visit.leg;
+        firstOfLeg = index;
+        for (const p of game.players) remaining[p.id] = startScore;
+      }
       remaining[visit.player] = (remaining[visit.player] as number) - visit.scored;
       return {
         number: index + 1,
-        round: Math.floor(index / game.players.length) + 1,
+        leg: visit.leg,
+        set: visit.set,
+        round: Math.floor((index - firstOfLeg) / game.players.length) + 1,
         playerId: Number(visit.player),
         darts: visit.darts.map((dart) => ({ label: dartLabel(dart), score: dartValue(dart) })),
         scored: visit.scored,

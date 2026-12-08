@@ -40,6 +40,9 @@ export interface Game {
   doubleOut: boolean;
   /** Around the world option: the level (null for other types). */
   level: 'beginner' | 'pro' | null;
+  /** X01 match format, "best of" counts: legs per set (1, 3, 5, 7) and sets (1, 3, 5); 1 otherwise. */
+  legs: number;
+  sets: number;
   status: 'in_progress' | 'finished' | 'abandoned';
   players: Player[];
 }
@@ -84,7 +87,7 @@ export interface Database {
   createGame(
     mode: 301 | 501 | 701,
     playerIds: number[],
-    options?: { doubleOut?: boolean },
+    options?: { doubleOut?: boolean; legs?: number; sets?: number },
   ): Promise<Game>;
   /** Creates a Bataille game: each team's players are in throwing order. */
   createBattleGame(hitPoints: 500 | 1000 | 2000, teams: [number[], number[]]): Promise<Game>;
@@ -158,8 +161,11 @@ export function createDatabase(databaseUrl: string): Database {
       double_out: boolean;
       level: Game['level'];
       status: Game['status'];
+      legs: number;
+      sets: number;
     }>(
-      'SELECT id::int AS id, game_type, mode, double_out, level, status FROM games WHERE id = $1',
+      `SELECT id::int AS id, game_type, mode, double_out, level, status, legs, sets
+       FROM games WHERE id = $1`,
       [id],
     );
     const row = game.rows[0];
@@ -193,6 +199,8 @@ export function createDatabase(databaseUrl: string): Database {
       teams,
       doubleOut: row.double_out,
       level: row.level,
+      legs: row.legs,
+      sets: row.sets,
       status: row.status,
       players: players.rows.map(toPlayer),
     };
@@ -235,9 +243,9 @@ export function createDatabase(databaseUrl: string): Database {
     createGame(mode, playerIds, options = {}) {
       return insertGame(
         {
-          text: `INSERT INTO games (game_type, mode, double_out) VALUES ('x01', $1, $2)
-                 RETURNING id::int AS id`,
-          values: [mode, options.doubleOut ?? false],
+          text: `INSERT INTO games (game_type, mode, double_out, legs, sets)
+                 VALUES ('x01', $1, $2, $3, $4) RETURNING id::int AS id`,
+          values: [mode, options.doubleOut ?? false, options.legs ?? 1, options.sets ?? 1],
         },
         playerIds,
       );

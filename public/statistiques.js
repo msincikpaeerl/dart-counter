@@ -353,27 +353,48 @@
       }
 
       var list = $('visits');
-      list.replaceChildren.apply(
-        list,
-        game.visits.map(function (visit) {
-          var item = el('li', 'visit' + (visit.bust ? ' bust' : visit.finished ? ' finish' : ''));
-          item.appendChild(el('span', 'visit-no', String(visit.round)));
-          var who = el('div');
-          who.appendChild(el('div', 'visit-who', names[visit.playerId] || ''));
-          var darts = visit.darts
-            .map(function (d) {
-              return d.label;
-            })
-            .join(' · ');
-          if (visit.bust) darts += ' — Bust';
-          who.appendChild(el('div', 'visit-darts', darts));
-          item.appendChild(who);
-          var score = el('div', 'visit-score', String(visit.scored));
-          score.appendChild(el('small', null, 'reste ' + visit.remaining));
-          item.appendChild(score);
-          return item;
-        }),
-      );
+      // Over several legs, a title opens each leg: "Leg 2", or "Set 1 · Leg 2".
+      var matchGame = game.type === 'x01' && (game.legs > 1 || game.sets > 1);
+      var shownLeg = null;
+      var legInSet = 0;
+      var shownSet = null;
+      var items = [];
+      game.visits.forEach(function (visit) {
+        if (matchGame && visit.leg !== shownLeg) {
+          if (visit.set !== shownSet) legInSet = 0;
+          shownLeg = visit.leg;
+          shownSet = visit.set;
+          legInSet++;
+          items.push(
+            el(
+              'li',
+              'leg-title',
+              (game.sets > 1 ? 'Set ' + visit.set + ' · ' : '') + 'Leg ' + legInSet,
+            ),
+          );
+        }
+        items.push(buildVisit(visit));
+      });
+      list.replaceChildren.apply(list, items);
+
+      function buildVisit(visit) {
+        var item = el('li', 'visit' + (visit.bust ? ' bust' : visit.finished ? ' finish' : ''));
+        item.appendChild(el('span', 'visit-no', String(visit.round)));
+        var who = el('div');
+        who.appendChild(el('div', 'visit-who', names[visit.playerId] || ''));
+        var darts = visit.darts
+          .map(function (d) {
+            return d.label;
+          })
+          .join(' · ');
+        if (visit.bust) darts += ' — Bust';
+        who.appendChild(el('div', 'visit-darts', darts));
+        item.appendChild(who);
+        var score = el('div', 'visit-score', String(visit.scored));
+        score.appendChild(el('small', null, 'reste ' + visit.remaining));
+        item.appendChild(score);
+        return item;
+      }
       gameView.hidden = false;
       $('delete-game').onclick = function () {
         deleteGame(game, back);

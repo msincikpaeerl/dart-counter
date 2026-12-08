@@ -21,7 +21,7 @@ The figures are shown in **one block per type and per combination of options**. 
 - **Tour du monde · Débutant** and **Tour du monde · Professionnel** are two separate blocks.
 - **Bataille · 500 points de vie**, **1000** and **2000** are separate blocks.
 
-For X01, the finish counts as the one the player had to make: a player with **Double out forcé** on their profile is counted under double out.
+For X01, the finish counts as the one the player had to make: a player with **Double out forcé** on their profile is counted under double out. Games over several legs or sets are a block of their own, for example **X01 · 501 · Simple out · Au meilleur de 3 sets de 5 legs**; a game played and won is the whole match, while the average, best visit, 180s, 100+ visits and highest checkout cover every leg.
 
 Every block shows:
 
@@ -49,7 +49,7 @@ Under the figures, the page lists the finished games of this player.
 
 The **Historique** tab lists all finished games, the most recent first. Each line shows the **date and time**, the **type and options** of the game (for example “X01 · 501 · Simple out”, “Tour du monde · Débutant” or “Bataille · 500 points de vie”), the **players** and the **winner** (the winning team for Bataille).
 
-Press a game to open it. For an X01 game it shows every visit in order: the round, who threw, the three darts (for example _T20 · T19 · D2_), the points scored and the score left. A bust visit is shown in red with the word « Bust » and scores 0; the winning visit is shown in green. For the other types, the page shows the summary of the game. The back arrow returns to the list you came from.
+Press a game to open it. For an X01 game it shows every visit in order, under a title per leg (_Leg 2_, or _Set 1 · Leg 2_) when it was played over several legs: the round, who threw, the three darts (for example _T20 · T19 · D2_), the points scored and the score left. A bust visit is shown in red with the word « Bust » and scores 0; the winning visit is shown in green. For the other types, the page shows the summary of the game. The back arrow returns to the list you came from.
 
 ### Deleting a game
 
