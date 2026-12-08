@@ -206,6 +206,20 @@
             stats.highestCheckout === null ? '–' : String(stats.highestCheckout),
           );
         }
+        if (group.type === 'around_the_world') {
+          // Darts needed to hit every target, over the games the player finished.
+          addStat(
+            grid,
+            'Meilleur résultat',
+            stats.bestDarts === null ? '–' : stats.bestDarts + ' fl.',
+          );
+          addStat(
+            grid,
+            'Moyenne pour finir',
+            stats.averageDarts === null ? '–' : number(stats.averageDarts, 1) + ' fl.',
+          );
+          addStat(grid, 'Parties finies', String(stats.gamesFinished));
+        }
         groupsBox.appendChild(grid);
       });
       if (data.groups.length === 0) {

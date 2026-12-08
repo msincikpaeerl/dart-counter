@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { computePlayerStats, type Dart, type FinishedGameInput } from '../../src/scoring/index.js';
+import {
+  aroundTheWorldTargets,
+  computeAroundTheWorldStats,
+  computePlayerStats,
+  type Dart,
+  type FinishedGameInput,
+} from '../../src/scoring/index.js';
 
 const T = (sector: number): Dart => ({ sector, multiplier: 3 });
 const D = (sector: number): Dart => ({ sector, multiplier: 2 });
@@ -75,5 +81,43 @@ describe('computePlayerStats', () => {
     const stats = computePlayerStats('1', [lost]);
     expect(stats.highestCheckout).toBeNull();
     expect(stats.threeDartAverage).toBe(60);
+  });
+});
+
+describe('around the world statistics', () => {
+  const all = aroundTheWorldTargets('beginner').map((t) => ({
+    sector: t.sector,
+    multiplier: 1 as const,
+  }));
+  const miss = { sector: 0, multiplier: 1 as const };
+
+  it('counts the darts to finish of every game the player finished, won or not', () => {
+    // A finishes first in 21 darts; B then finishes too, in 24 (three misses first).
+    const darts = [...all.slice(0, 3), miss, miss, miss];
+    for (let i = 3; i < all.length; i += 3)
+      darts.push(...all.slice(i, i + 3), ...all.slice(i - 3, i));
+    darts.push(...all.slice(18, 21));
+    const game = { level: 'beginner' as const, players: ['A', 'B'], winners: ['A'], darts };
+    expect(computeAroundTheWorldStats('A', [game])).toMatchObject({
+      gamesPlayed: 1,
+      gamesWon: 1,
+      gamesFinished: 1,
+      bestDarts: 21,
+      averageDarts: 21,
+    });
+    expect(computeAroundTheWorldStats('B', [game])).toMatchObject({
+      gamesWon: 0,
+      gamesFinished: 1,
+      bestDarts: 24,
+    });
+  });
+
+  it('has no darts result without a finished game', () => {
+    const game = { level: 'pro' as const, players: ['A'], winners: [], darts: [miss] };
+    expect(computeAroundTheWorldStats('A', [game])).toMatchObject({
+      gamesFinished: 0,
+      bestDarts: null,
+      averageDarts: null,
+    });
   });
 });

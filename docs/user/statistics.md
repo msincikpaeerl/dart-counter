@@ -37,6 +37,12 @@ X01 blocks also show:
 - **Volées à 100+**: how many visits scored 100 points or more (the 180s are included).
 - **Plus haut checkout**: the highest finishing visit of a game the player won. A dash means the player has not won yet.
 
+Tour du monde blocks also show the number of darts the player needed to hit every target, over the games they **finished** (won, or finished after the winner with **Continuer**; a game left before the player reached the end has no result for them):
+
+- **Meilleur résultat**: the fewest darts needed to finish a game.
+- **Moyenne pour finir**: the average number of darts needed to finish.
+- **Parties finies**: how many games these two figures are based on.
+
 Under the figures, the page lists the finished games of this player.
 
 ## The game history

@@ -13,6 +13,13 @@ export type {
   AroundTheWorldVisit,
   Target,
 } from './around-the-world.js';
-export { computePlayerStats, computeWinStats } from './stats.js';
-export type { FinishedGameInput, FinishedResultInput, PlayerStats, WinStats } from './stats.js';
+export { computeAroundTheWorldStats, computePlayerStats, computeWinStats } from './stats.js';
+export type {
+  AroundTheWorldStats,
+  FinishedAroundTheWorldInput,
+  FinishedGameInput,
+  FinishedResultInput,
+  PlayerStats,
+  WinStats,
+} from './stats.js';
 export { suggestCheckout, formatDart, MAX_CHECKOUT, MAX_SIMPLE_CHECKOUT } from './checkout.js';
