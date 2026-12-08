@@ -9,6 +9,9 @@ export interface FinishedGameInput {
   players: readonly string[];
   /** Ids of the players who must finish on a double (simple out for the others). */
   doubleOutPlayers?: readonly string[];
+  /** Match format, "best of" legs per set and sets (1 and 1 when left out). */
+  legs?: number;
+  sets?: number;
   /** Every dart of the game, in throwing order. */
   darts: readonly Dart[];
   winner: string | null;
@@ -82,6 +85,8 @@ export function computePlayerStats(
         startScore: game.startScore,
         players: game.players,
         ...(game.doubleOutPlayers ? { doubleOutPlayers: game.doubleOutPlayers } : {}),
+        legs: game.legs ?? 1,
+        sets: game.sets ?? 1,
       },
       darts: game.darts,
     });

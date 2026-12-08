@@ -35,6 +35,8 @@ function presentGame(game: Game) {
     doubleOut: game.doubleOut,
     teams: game.teams,
     level: game.level,
+    legs: game.legs,
+    sets: game.sets,
     status: game.status,
     // `doubleOut` of a player is the finish that really applies to them in this game.
     players: game.players.map((p) => ({
@@ -84,6 +86,8 @@ function stateOf(game: Game, records: DartRecord[]): GameState {
       startScore: game.mode ?? 501,
       players: game.players.map((p) => String(p.id)),
       doubleOutPlayers: doubleOutPlayerIds(game),
+      legs: game.legs,
+      sets: game.sets,
     }),
     darts: records.map(toEngineDart),
   };
@@ -154,10 +158,8 @@ function presentState(game: Game, records: DartRecord[]) {
   if (game.type === 'battle') return presentBattleState(game, records);
   if (game.type === 'around_the_world') return presentAroundTheWorldState(game, records);
   const view = getGameView(stateOf(game, records));
-  const playerCount = game.players.length;
   const lastVisit = view.visits[view.visits.length - 1];
   const open = lastVisit && !isComplete(lastVisit) ? lastVisit : null;
-  const visitIndex = open ? view.visits.length - 1 : view.visits.length;
   const winnerId = view.winner ? Number(view.winner) : null;
   const currentPlayerId = view.currentPlayer ? Number(view.currentPlayer) : null;
 
@@ -179,6 +181,11 @@ function presentState(game: Game, records: DartRecord[]) {
         )
       : null;
   const justBust = !open && lastVisit?.bust ? lastVisit : null;
+  // A leg (and maybe a set) just won, the game going on: the page announces it until next dart.
+  const justLeg =
+    !open && winnerId === null && lastVisit?.finished
+      ? { playerId: Number(lastVisit.player), set: lastVisit.set !== view.set }
+      : null;
 
   return {
     ...presentGame(game),
@@ -186,7 +193,12 @@ function presentState(game: Game, records: DartRecord[]) {
     status:
       game.status === 'abandoned' ? 'abandoned' : winnerId !== null ? 'finished' : 'in_progress',
     remaining,
-    round: Math.floor(visitIndex / playerCount) + 1,
+    round: view.round,
+    leg: view.leg,
+    set: view.set,
+    legsWon: view.legsWon,
+    setsWon: view.setsWon,
+    legWon: justLeg,
     currentPlayerId,
     winnerId,
     dartsLeft: view.dartsLeft,
@@ -360,11 +372,17 @@ function shuffled<T>(items: readonly T[]): T[] {
   return result;
 }
 
+/** X01 match format: "best of" legs per set, and sets. */
+export const X01_LEGS = [1, 3, 5, 7] as const;
+export const X01_SETS = [1, 3, 5] as const;
+
 interface CreateBody {
   type?: unknown;
   /** X01 options. */
   mode?: unknown;
   doubleOut?: unknown;
+  legs?: unknown;
+  sets?: unknown;
   /** Around the world option. */
   level?: unknown;
   playerIds?: unknown;
@@ -388,7 +406,16 @@ function parseTeams(value: unknown): [number[], number[]] | null {
 
 export function registerGameRoutes(app: FastifyInstance, db: Database): void {
   app.post<{ Body: CreateBody }>('/api/games', async (request, reply) => {
-    const { type = 'x01', mode, doubleOut = false, level, playerIds, teams } = request.body ?? {};
+    const {
+      type = 'x01',
+      mode,
+      doubleOut = false,
+      level,
+      playerIds,
+      teams,
+      legs = 1,
+      sets = 1,
+    } = request.body ?? {};
     if (type === 'battle') {
       if (!(BATTLE_HIT_POINTS as readonly unknown[]).includes(mode)) {
         return reply.code(400).send({ error: 'Choisissez 500, 1000 ou 2000 points de vie.' });
@@ -418,6 +445,12 @@ export function registerGameRoutes(app: FastifyInstance, db: Database): void {
       if (typeof doubleOut !== 'boolean') {
         return reply.code(400).send({ error: 'Choisissez simple out ou double out.' });
       }
+      if (!(X01_LEGS as readonly unknown[]).includes(legs)) {
+        return reply.code(400).send({ error: 'Legs : au meilleur de 1, 3, 5 ou 7.' });
+      }
+      if (!(X01_SETS as readonly unknown[]).includes(sets)) {
+        return reply.code(400).send({ error: 'Sets : au meilleur de 1, 3 ou 5.' });
+      }
     } else if (level !== 'beginner' && level !== 'pro') {
       return reply.code(400).send({ error: 'Choisissez le niveau : débutant ou professionnel.' });
     }
@@ -439,7 +472,11 @@ export function registerGameRoutes(app: FastifyInstance, db: Database): void {
     const game =
       type === 'around_the_world'
         ? await db.createAroundTheWorldGame(level as 'beginner' | 'pro', ids)
-        : await db.createGame(mode as 301 | 501 | 701, ids, { doubleOut: doubleOut as boolean });
+        : await db.createGame(mode as 301 | 501 | 701, ids, {
+            doubleOut: doubleOut as boolean,
+            legs: legs as number,
+            sets: sets as number,
+          });
     return reply.code(201).send(presentGame(game));
   });
 
@@ -543,6 +580,8 @@ export function registerGameRoutes(app: FastifyInstance, db: Database): void {
         ? await db.createAroundTheWorldGame(game.level ?? 'beginner', order)
         : await db.createGame((game.mode ?? 501) as 301 | 501 | 701, order, {
             doubleOut: game.doubleOut,
+            legs: game.legs,
+            sets: game.sets,
           });
     return reply.code(201).send(presentGame(next));
   });

@@ -4,6 +4,8 @@ User-facing changes, newest first. One entry per merged ticket with a user-visib
 
 ## Unreleased
 
+- **X01 legs and sets**: two new options, **Legs par set · au meilleur de** (1, 3, 5 or 7) and **Sets · au meilleur de** (1, 3 or 5). A checkout wins the leg, the majority of legs wins the set, the majority of sets wins the game; the opener changes at each leg. The game screen shows the set, leg and round, the sets and legs won by each player and a **Leg gagné** / **Set gagné** banner. **Rejouer**, the history (one title per leg) and the statistics (a block per format) follow. Games already saved are single-leg games, unchanged; see [Starting a game](docs/user/new-game.md) and [Legs and sets](docs/user/playing.md#legs-and-sets).
+
 - **Historique**: a finished game can now be deleted with **Supprimer la partie** at the bottom of its page, after a confirmation. It disappears for good from the history and the statistics; see [Statistics and game history](docs/user/statistics.md#deleting-a-game).
 
 - **Statistiques**, Tour du monde: each player's block now shows the darts needed to finish a game, **Meilleur résultat** (fewest darts) and **Moyenne pour finir**, over the games the player finished (won or finished after the winner), with the number of games they are based on (**Parties finies**); see [Statistics and game history](docs/user/statistics.md).

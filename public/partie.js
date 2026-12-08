@@ -187,6 +187,29 @@
 
   // ---- Rendering ----
 
+  /** X01 match format in words, e.g. "Au meilleur de 3 sets de 5 legs"; '' for a single leg. */
+  function formatLabel(legs, sets) {
+    if (sets > 1 && legs > 1) return 'Au meilleur de ' + sets + ' sets de ' + legs + ' legs';
+    if (sets > 1) return 'Au meilleur de ' + sets + ' sets';
+    if (legs > 1) return 'Au meilleur de ' + legs + ' legs';
+    return '';
+  }
+
+  /** Whether the X01 game is played over several legs or sets. */
+  function isMatch() {
+    return state.type === 'x01' && (state.legs > 1 || state.sets > 1);
+  }
+
+  /** Legs and sets won by a player: "Sets 1 · Legs 2" (long) or "S1 L2" (short). */
+  function matchText(player, short) {
+    var legs = state.legsWon[player.id] || 0;
+    var sets = state.setsWon[player.id] || 0;
+    if (state.sets > 1) {
+      return short ? 'S' + sets + ' L' + legs : 'Sets ' + sets + ' · Legs ' + legs;
+    }
+    return short ? 'L' + legs : 'Legs ' + legs;
+  }
+
   function renderStatus(current, remaining) {
     var box = $('status');
     var node;
@@ -198,6 +221,12 @@
             'Cible : ' + targetText(current) + ' · Progression : ' + progressText(current),
           )
         : null;
+    } else if (state.legWon) {
+      // A leg (or a set) just won, the game going on.
+      var legWinner = playerById(state.legWon.playerId);
+      node = el('div', 'finish');
+      node.appendChild(el('span', 'finish-label', state.legWon.set ? 'Set gagné' : 'Leg gagné'));
+      node.appendChild(el('span', 'finish-combo', legWinner.name + ' · ' + matchText(legWinner)));
     } else if (state.bust) {
       var busted = playerById(state.bust.playerId);
       node = el('div', 'bust', 'Bust ! ' + busted.name + ' reste à ' + state.bust.remaining);
@@ -565,13 +594,31 @@
                   .join(', ') +
                 ')'
               : ''));
-    $('round').textContent = 'Manche ' + state.round;
+    var match = isMatch();
+    if (match) {
+      // Where we are, with the "best of" counts: "Set 2/3 · Leg 1/5 · Manche 3"
+      // (the leg is counted inside the set).
+      var legInSet = 1;
+      Object.keys(state.legsWon).forEach(function (playerId) {
+        legInSet += state.legsWon[playerId];
+      });
+      $('round').textContent =
+        (state.sets > 1 ? 'Set ' + state.set + '/' + state.sets + ' · ' : '') +
+        (state.legs > 1 ? 'Leg ' + legInSet + '/' + state.legs + ' · ' : '') +
+        'Manche ' +
+        state.round;
+      $('round').title = formatLabel(state.legs, state.sets);
+    } else {
+      $('round').textContent = 'Manche ' + state.round;
+    }
     $('undo').disabled = !state.canUndo;
 
     var avatar = buildAvatar(current);
     avatar.id = 'cur-avatar';
     $('cur-avatar').replaceWith(avatar);
     $('cur-name').textContent = current.name;
+    $('cur-match').hidden = !match;
+    $('cur-match').textContent = match ? matchText(current) : '';
     $('cur-score').textContent = atw ? targetText(current) : String(remaining);
 
     var visit =
@@ -612,8 +659,12 @@
         lastLine.appendChild(el('span', 'short', progressText(player)));
         lastLine.appendChild(el('span', 'long', 'Progression : ' + progressText(player)));
       } else {
-        lastLine.appendChild(el('span', 'short', 'Dern. ' + lastText));
-        lastLine.appendChild(el('span', 'long', 'Dernière volée : ' + lastText));
+        var longPrefix = match ? matchText(player) + ' · ' : '';
+        // On a phone the match score replaces the last visit.
+        lastLine.appendChild(
+          el('span', 'short', match ? matchText(player, true) : 'Dern. ' + lastText),
+        );
+        lastLine.appendChild(el('span', 'long', longPrefix + 'Dernière volée : ' + lastText));
       }
       text.appendChild(lastLine);
       row.appendChild(text);

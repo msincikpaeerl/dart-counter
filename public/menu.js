@@ -14,6 +14,8 @@
   var level = 'beginner'; // Around the world option: 'beginner' or 'pro'
   var mode = 501; // X01 option: starting score
   var doubleOut = false; // X01 option: finish (simple out by default)
+  var legs = 1; // X01 option: legs per set, "best of"
+  var sets = 1; // X01 option: sets, "best of"
   var hitPoints = 500; // Battle option: hit points of each team
   var teams = null; // Battle: [[players of team 1], [players of team 2]], or null when closed
   var drawn = null; // array of players in play order, or null when the overlay is closed
@@ -74,7 +76,23 @@
       return 'Tour du monde · ' + (game.level === 'pro' ? 'Professionnel' : 'Débutant');
     }
     if (game.type === 'battle') return 'Bataille · ' + game.mode + ' PV';
-    return 'X01 · ' + game.mode + (game.doubleOut ? ' · Double out' : ' · Simple out');
+    var format = formatLabel(game.legs || 1, game.sets || 1);
+    return (
+      'X01 · ' +
+      game.mode +
+      (game.doubleOut ? ' · Double out' : ' · Simple out') +
+      (format ? ' · ' + format : '')
+    );
+  }
+
+  /** X01 match format in words, e.g. "Au meilleur de 3 sets de 5 legs"; '' for a single leg. */
+  function formatLabel(legCount, setCount) {
+    if (setCount > 1 && legCount > 1) {
+      return 'Au meilleur de ' + setCount + ' sets de ' + legCount + ' legs';
+    }
+    if (setCount > 1) return 'Au meilleur de ' + setCount + ' sets';
+    if (legCount > 1) return 'Au meilleur de ' + legCount + ' legs';
+    return '';
   }
 
   function renderModes() {
@@ -99,6 +117,12 @@
     });
     document.querySelectorAll('#hit-points .mode').forEach(function (button) {
       button.setAttribute('aria-pressed', String(Number(button.dataset.hp) === hitPoints));
+    });
+    document.querySelectorAll('#legs .mode').forEach(function (button) {
+      button.setAttribute('aria-pressed', String(Number(button.dataset.legs) === legs));
+    });
+    document.querySelectorAll('#sets .mode').forEach(function (button) {
+      button.setAttribute('aria-pressed', String(Number(button.dataset.sets) === sets));
     });
     $('battle-options').hidden = !battle;
     $('draw-label').textContent = 'Start ' + (battle ? 'Bataille' : atw ? 'Tour du monde' : 'X01');
@@ -337,7 +361,7 @@
             { type: gameType },
             gameType === 'around_the_world'
               ? { level: level }
-              : { mode: mode, doubleOut: doubleOut },
+              : { mode: mode, doubleOut: doubleOut, legs: legs, sets: sets },
             {
               playerIds: drawn.map(function (p) {
                 return p.id;
@@ -392,6 +416,18 @@
   document.querySelectorAll('#finishes .mode').forEach(function (button) {
     button.addEventListener('click', function () {
       doubleOut = button.dataset.doubleOut === 'true';
+      renderModes();
+    });
+  });
+  document.querySelectorAll('#legs .mode').forEach(function (button) {
+    button.addEventListener('click', function () {
+      legs = Number(button.dataset.legs);
+      renderModes();
+    });
+  });
+  document.querySelectorAll('#sets .mode').forEach(function (button) {
+    button.addEventListener('click', function () {
+      sets = Number(button.dataset.sets);
       renderModes();
     });
   });
