@@ -8,7 +8,7 @@ updates:
       npm: { update-types: [minor, patch] }
     ignore:
       # Types follow the Node version used (24), not the latest one.
-      - dependency-name: "@types/node"
+      - dependency-name: '@types/node'
         update-types: [version-update:semver-major]
   - package-ecosystem: docker
     directory: /
