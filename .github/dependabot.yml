@@ -1,0 +1,29 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly }
+    groups:
+      # Minor and patch updates together; each major update gets its own PR.
+      npm: { update-types: [minor, patch] }
+    ignore:
+      # Types follow the Node version used (24), not the latest one.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
+  - package-ecosystem: docker
+    directory: /
+    schedule: { interval: weekly }
+    ignore:
+      # Node stays on the 24 LTS line. A Node bump must also change node-version in .github/workflows/ci.yml.
+      - dependency-name: node
+        update-types: [version-update:semver-major]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule: { interval: weekly }
+    ignore:
+      # Same PostgreSQL major as the server (17); a major upgrade needs a dump and a restore.
+      - dependency-name: postgres
+        update-types: [version-update:semver-major]
