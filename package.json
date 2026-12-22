@@ -19,9 +19,9 @@
     "docs:links": "remark . --frail --quiet --no-stdout"
   },
   "dependencies": {
-    "@fastify/multipart": "10.1.9",
+    "@fastify/multipart": "10.1.10",
     "@fastify/static": "11.0.0",
-    "fastify": "5.12.8",
+    "fastify": "5.12.10",
     "pg": "8.23.1",
     "sharp": "0.35.6"
   },
@@ -29,13 +29,13 @@
     "@eslint/js": "10.0.1",
     "@types/node": "26.6.12",
     "@types/pg": "8.23.1",
-    "eslint": "10.16.0",
-    "prettier": "3.10.2",
+    "eslint": "10.17.0",
+    "prettier": "3.10.3",
     "remark-cli": "12.0.1",
     "remark-validate-links": "13.1.0",
-    "tsx": "4.23.15",
+    "tsx": "4.23.16",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.75.0",
+    "typescript-eslint": "8.76.0",
     "vitest": "5.1.2"
   },
   "overrides": {
