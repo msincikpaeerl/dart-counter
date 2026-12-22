@@ -5,11 +5,9 @@ Details belong in `docs/`; this file only points to them.
 
 ## What this project is
 
-Private web app (French UI) for scoring X01 darts games (301/501) at home on a phone or tablet. Saved players with photos, dart-by-dart scoring on a clickable board or keypad, checkout suggestions, resumable games and per-player statistics. Backend with PostgreSQL, delivered with Docker Compose, no authentication.
+Private web app (French UI) for scoring darts games at home on a phone or tablet: X01 (legs and sets), Tour du monde and Bataille (two teams). Saved players with photos, dart-by-dart scoring on a clickable board or keypad, checkout suggestions, resumable games, history and statistics. TypeScript on Node 24, Fastify and PostgreSQL, delivered with Docker Compose, no authentication. In production at darts.colard.dev (home wiki, `projets/dart-counter.md`).
 
-## Current state
-
-Bootstrapped: TypeScript on Node 24, Fastify, PostgreSQL (see `docs/adr/0002-technology-stack.md`). Two services only: app + PostgreSQL. No product feature yet, only a health route, an upload route and a sample scoring module. The database schema (players, games, game_players, darts) is created by migrations applied at startup: see `docs/dev/database.md`; add schema changes as new entries in `src/server/migrations.ts`, never edit merged ones.
+What is built is described in `docs/dev/architecture.md`, and what changed for users in `CHANGELOG.md`. The schema is created by migrations applied at startup: add changes as new entries in `src/server/migrations.ts`, never edit merged ones (`docs/dev/database.md`).
 
 ## Read before working
 
@@ -36,7 +34,7 @@ Run them from the repository root. Agents have no database: the PostgreSQL tests
 ## Repository map
 
 ```
-src/scoring/        Pure X01 scoring rules: no UI, server or database imports (ESLint enforces it)
+src/scoring/        Pure scoring rules of every game type: no UI, server or database imports (ESLint enforces it)
 src/server/         Fastify app: app.ts (routes), db.ts (PostgreSQL), config.ts (env), main.ts (entry)
 tests/unit/         Unit tests (scoring)
 tests/server/       HTTP route tests with app.inject() and a stub database
